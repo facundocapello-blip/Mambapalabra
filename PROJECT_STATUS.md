@@ -1,21 +1,23 @@
 # Estado de Mambapalabra
 
-Actualizado: 2026-11-29 (`B1.14-GF2-STAGING` publicada en STAGING HTTPS aislado y validada en Chromium/WebKit; producción en `4cbaf45` intacta).
+Actualizado: 2026-11-29 (`B1.13.1-UX1-GF1` publicada y verificada en vivo en `production` y STAGING HTTPS conservando el diseño original `4cbaf45`; rollback inmediato disponible en `4cbaf45`).
 
-## Game Feel v2 (`B1.14-GF2-STAGING`) — Estética Estudio TV, Fichas 3D, Fueguito de Racha Protagonista y UX iOS (29/11/2026)
+## Game Feel v1 (`B1.13.1-UX1-GF1`) — Mejoras de jugabilidad, sonido, Muerte Súbita 15 s y UX iOS sobre diseño original (29/11/2026)
 
-- **Base exacta:** rama `origin/production` (`4cbaf453da92e38fe214b73bef9147abbabbed08`, 17/11/2026: 522 preguntas, rosco de 25 letras sin K/W, 1264 MP3 intactos byte a byte, `playbackRate=1.22` en definiciones Fish, sprite `static/faca-sprite.webp`, Online Supabase activo).
-- **Rama candidata:** [`staging/game-feel-v1`](https://github.com/facundocapello-blip/Mambapalabra/tree/staging/game-feel-v1) (commit `71292172f4950d660202d274a733f8d573305565`, SHA256 `index.html` `56d60d934215c3ab29fdd0909c5a12920b08d7372d966495977e11f398c9e7e4`; iteración anterior `GF1` en `ee29f20`).
-- **URL STAGING HTTPS publicada:** https://facundocapello-blip.github.io/mambapalabra-gf-staging/?v=gf2 (manifiesto verificado en `STAGING_BUILD.json`, commit `39793fe` en `facundocapello-blip/mambapalabra-gf-staging`).
-- **Rollback inmediato en STAGING:** rama `rollback/prod-4cbaf45` y tag `rollback-prod-4cbaf45` (base de producción) y commit `c48ebcd` (`GF1`) en `facundocapello-blip/mambapalabra-gf-staging`.
-- **Cambios incluidos en `GF2` sobre `GF1` (0 audios regenerados ni modificados):**
-  - **Estética "Estudio de TV" alegre:** fondo azul cobalto real iluminado por reflectores celestes y cálidos (en reemplazo del gris pizarra apagado), escenario central azul brillante detrás del Mini-Yo, fichas del rosco tipo esferas 3D brillantes (azul TV, esmeralda, ámbar y coral/dorado pulsante en la letra activa) y tarjeta de definición con volumen y alto contraste.
-  - **Fueguito de racha imposible de perder de vista:** insignia flotante animada sobre el borde superior de la tarjeta del jugador (`🔥 ×2`, `🔥 ×3`, y `🔥🔥 ×5` en super-racha sin truncar el nombre), halo cálido `.on-fire` / `.on-fire-super` encendiendo toda la tarjeta del jugador, y lluvia corta de confeti cada 5 al hilo.
-  - **Cartel `#resultFlash` reposicionado:** centrado sobre el escenario para no tapar nunca el texto de la definición.
-  - **Todo el paquete `GF1` preservado:** hold visual de ~500 ms en fallo/pasapalabra, Mini-Yo con `explain` y `think` (≤ 30 s), Conductor Picante (75/25 en 1º pasapalabra) + toggle `Picante / Clásico`, Muerte Súbita con 15 s por pregunta y tira de penales, FX escalados por racha + tick ≤ 10 s + haptics, botón `● ESCUCHANDO` cancelable, globo `🔊` repetible sin frenar reloj, modo compacto con teclado virtual y clímax de 1.2 s + alternancia en revancha.
-- **Pruebas automatizadas ejecutadas (PASS):** `node --check`; suite Playwright de 12 escenarios en **Chromium y WebKit** (local) y verificación HTTPS en vivo sobre `mambapalabra-gf-staging` en **Chromium y WebKit** con `0` errores de consola.
-- **Pendientes comprobados antes de tocar producción:** prueba real en **Safari físico de iPhone** (sensación visual en mano, micrófono real iOS, volúmenes y teclado físico/virtual).
-- **Producción intacta:** https://facundocapello-blip.github.io/Mambapalabra/ continúa sirviendo `B1.13.1-UX1` (`4cbaf45`) sin cambios.
+- **Decisión del usuario:** descartar el rediseño visual azul/3D de `GF2` y publicar sobre el **diseño visual original exacto** (`4cbaf45`) conservando únicamente las mejoras de jugabilidad, ritmo, sonido y controles táctiles.
+- **Producción publicada y verificada en vivo:** https://facundocapello-blip.github.io/Mambapalabra/?v=gf1 — rama `production`, commit `a5e6cbe71210aeeedc86e272ea83cc6a516ec72f` (padre directo `4cbaf453da92e38fe214b73bef9147abbabbed08`, SHA256 `index.html` `de82e48676f3a56802141717fae6f7078ddd9d795acd0fde436c8ce32f586b8d`).
+- **STAGING espejo sincronizado:** https://facundocapello-blip.github.io/mambapalabra-gf-staging/?v=gf1 (commit `c48efd3` en `facundocapello-blip/mambapalabra-gf-staging` y `eacc2d9a62d70b22d91ad5b4d170752e99470ecd` en [`staging/game-feel-v1`](https://github.com/facundocapello-blip/Mambapalabra/tree/staging/game-feel-v1)).
+- **Rollback inmediato:** commit anterior `4cbaf453da92e38fe214b73bef9147abbabbed08` en `Mambapalabra@production` y rama/tag `rollback/prod-4cbaf45` en `mambapalabra-gf-staging`.
+- **Activos preservados byte a byte:** 522 preguntas, rosco de 25 letras sin K/W, 1.264 MP3 intactos (`839` hashes de `ASSETS_SHA256.json` sin tocar), `playbackRate=1.22` en definiciones Fish, sprite `static/faca-sprite.webp` y configuración Supabase Online.
+- **Mejoras activas sobre la estética original:**
+  - Hold visual de ~500 ms del rosco saliente en fallo/pasapalabra antes de pasar al rival; micro-animaciones limpias por ficha (`just-correct`, `just-wrong`, `just-pending`).
+  - Mini-Yo con estado `explain` mientras lee definiciones y `think` cuando quedan ≤ 30 s (≤ 5 s en Muerte Súbita).
+  - Conductor Picante por defecto (75% «Pasapalabra.» / 25% «Diushhbag.» en el 1º pasapalabra, «¡Cagón!» desde el 2º consecutivo, «¡Fua, Einstein!» cada 5 aciertos al hilo) y selector `🌶 Conductor: Picante / 🎙 Clásico` en `•••`.
+  - Muerte Súbita con reloj real de 15 s por pregunta, tira visual de penales, aviso `#resultFlash` unificado y soporte claro de voz o texto.
+  - FX escalados por racha + tick sutil en los últimos 10 s + vibración háptica (`FX ON/OFF`), contador discreto `🔥N` dentro de la fila de aciertos sin píldoras ni truncamiento de nombres.
+  - Botón `● ESCUCHANDO (TOCÁ PARA CANCELAR)` con pulso verde cancelable sin penalidad, globo central tocable (`🔊`) para repetir definición sin frenar reloj, modo compacto automático con teclado virtual en móviles, Match Point, clímax final de 1,2 s con mini-roscos de 25 puntos, botón `⇄` en el lobby y alternancia de quién empieza en revancha.
+- **Pruebas automatizadas ejecutadas (PASS):** `node --check`, suite Playwright completa de 12 escenarios en **Chromium y WebKit** (local) y verificación HTTPS en vivo sobre `https://facundocapello-blip.github.io/Mambapalabra/?v=2` en **Chromium y WebKit** (`HTTP 200`, SHA256 verificado, 21–22 MP3 descargados con `200`, `0` errores de consola).
+- **Nota honesta:** las pruebas automatizadas en Chromium/WebKit no sustituyen la escucha acústica ni el micrófono físico en Safari real de iPhone.
 
 ## Fish398 RC6 — definiciones ágiles y cambios de turno breves (20/10/2026)
 
