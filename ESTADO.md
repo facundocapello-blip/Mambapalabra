@@ -1,8 +1,9 @@
 # ESTADO — Mambapalabra
 
-Actualizado: 2026-11-15
+Actualizado: 2026-11-29
 
 ## Publicado
+- 29/11: mejoras de jugabilidad, ritmo y sonido conservando el diseño original (`B1.13.1-UX1-GF1`): hold visual de ~0,5 s del rosco saliente al fallar/pasapalabra, Mini-Yo con `explain` al leer y `think` con ≤ 30 s, Conductor Picante (75% Pasapalabra / 25% Diushhbag en el 1º, Cagón desde el 2º) con selector Picante/Clásico en `•••`, Muerte Súbita con reloj de 15 s por pregunta y tira de penales, FX ascendentes por racha + tick ≤ 10 s + vibración háptica, botón `● ESCUCHANDO` cancelable con un toque, globo central tocable (`🔊`) para repetir definición sin frenar reloj, modo compacto automático con teclado virtual en iOS, Match Point, clímax de 1,2 s con mini-roscos en el final, botón `⇄` en el lobby y alternancia de quién empieza en revancha.
 - 16/11: pausa entre la letra y la definición acortada a ~0,25 s en 472 clips `qNNNN` (antes mediana 0,53 s, máx. 1 s). Corte por frames MP3 sin recomprimir; mismos nombres de archivo, hashes actualizados. Globo de la letra dentro del círculo, con colita hacia el mini yo.
 - 17/11: tiempos más ágiles (voz acepta la respuesta correcta al instante y corta a ~1 s de silencio; intro de la 1ª partida sin doble presentación; cuenta 3-2-1 más corta; voz del conductor a velocidad normal). Mini yo con bordes limpios (`static/faca-sprite.webp`, 2x). Un solo aviso al responder, debajo del rosco. Lobby sin texto de versión y Online destacado. Final con ✓/✗/pendientes, lista de las que no salieron e historial local por pareja de nombres.
 - 15/11: mini yo de Facu como conductor en el centro del rosco (sprite de Black Mamba, `static/faca-sprite.png`, sin halo blanco): saluda en la intro, gesticula al leer, piensa al esperar, salta si acierta, se agarra la cabeza si erra o se acaba el tiempo, mira a los costados en pasapalabra. Letra en globo (dice "CONTIENE" cuando corresponde), ficha del aro en contorno, aro de tiempo desde arriba, RESPONDER deshabilitado legible. La definición ya no se ve antes de que el conductor la lea.
