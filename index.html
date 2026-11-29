@@ -21,7 +21,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="description" content="Mambapalabra: el juego del rosco para dos jugadores, con definiciones y voz." />
-<meta name="mambapalabra-version" content="B1.13.1-UX1">
+<meta name="mambapalabra-version" content="B1.13.1-UX1-GF1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -270,6 +270,83 @@ body.no-voice .answer-row{border-color:rgba(255,106,61,.5)}
   .letter-chip,.start,.btn-mic,.toast,.result-flash,.result-flash__box{transition:none}
 }
 
+/* ---------- Game Feel v1: Juice, Tensión, Muerte Súbita, Teclado iOS y Cierre ---------- */
+.lobby-version{font-size:11px;letter-spacing:.12em;color:rgba(139,163,172,.68);font-weight:700;margin-top:-6px}
+.setup-names-row{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}
+.swap-names-btn{width:40px;height:46px;border-radius:12px;background:var(--surf2);border:1px solid var(--line);color:var(--mut);font-weight:800;font-size:16px;display:grid;place-items:center;transition:transform .15s,color .15s,border-color .15s}
+.swap-names-btn:hover,.swap-names-btn:active{color:var(--coral);border-color:rgba(255,106,61,.45);transform:rotate(180deg)}
+
+/* Transición visual de turno (hold de rosco saliente + entrada suave) */
+@keyframes cardEnter{from{opacity:.35;transform:scale(.975)}to{opacity:1;transform:scale(1)}}
+.player-card.card-enter .rosco{animation:cardEnter .22s cubic-bezier(.22,1,.36,1)}
+@keyframes chipPopOk{0%{transform:translate(-50%,-50%) scale(1)}45%{transform:translate(-50%,-50%) scale(1.38)}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes chipShakeBad{0%,100%{transform:translate(-50%,-50%) scale(1.18)}25%{transform:translate(calc(-50% - 4px),-50%) scale(1.22)}75%{transform:translate(calc(-50% + 4px),-50%) scale(1.22)}}
+@keyframes chipPulsePass{0%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.26)}100%{transform:translate(-50%,-50%) scale(1)}}
+.letter-chip.just-correct{animation:chipPopOk .36s cubic-bezier(.22,1,.36,1);z-index:3}
+.letter-chip.just-wrong{animation:chipShakeBad .38s ease-in-out;box-shadow:0 0 14px rgba(255,85,102,.7);z-index:3}
+.letter-chip.just-pending{animation:chipPulsePass .32s ease-out;box-shadow:0 0 12px rgba(255,194,75,.6);z-index:3}
+.letter-chip.climax-glow{transform:translate(-50%,-50%) scale(1.22);box-shadow:0 0 18px rgba(55,217,138,.95);z-index:4}
+
+/* Globo repetible durante ANSWERING */
+.rosco-center.has-host .center-label.can-repeat{cursor:pointer;pointer-events:auto;transition:transform .12s,filter .12s}
+.rosco-center.has-host .center-label.can-repeat:active{transform:scale(.93)}
+.rosco-center.has-host .center-label .repeat-badge{position:absolute;bottom:6%;right:8%;font-size:11px;line-height:1;opacity:0;transition:opacity .15s;pointer-events:none}
+.rosco-center.has-host .center-label.can-repeat .repeat-badge{opacity:.72}
+.rosco-center.has-host .center-label.replaying{box-shadow:0 0 0 3px var(--coral)}
+
+/* Transición suave de la definición al revelarse */
+.question{transition:opacity .18s ease,transform .18s ease}
+.question.clue-wait{visibility:hidden;opacity:0;transform:translateY(4px)}
+
+/* Estado vivo de ESCUCHANDO en el botón de micrófono */
+@keyframes micPulse{0%,100%{box-shadow:0 4px 0 #0f6b40,0 0 0 0 rgba(55,217,138,.55),0 10px 24px rgba(55,217,138,.28)}50%{box-shadow:0 4px 0 #0f6b40,0 0 0 8px rgba(55,217,138,0),0 10px 28px rgba(55,217,138,.45)}}
+.btn-mic.is-listening{background:linear-gradient(180deg,#37d98a,#20b46b)!important;color:#042416!important;animation:micPulse 1.15s ease-in-out infinite}
+.transcript.is-interim{color:var(--bone);font-weight:700;font-size:13.5px}
+
+/* Racha y Match Point */
+.match-point-banner{text-align:center;font-size:11.5px;font-weight:800;letter-spacing:.04em;color:var(--amber);background:rgba(255,194,75,.11);border:1px solid rgba(255,194,75,.32);border-radius:999px;padding:4px 12px;margin:0 auto;max-width:100%}
+.hit-streak{color:var(--amber)}
+
+/* Muerte Súbita: anillo de 15s + tanda de penales */
+.game.sudden .rosco::before{display:block;--ringc:var(--amber);filter:drop-shadow(0 0 10px rgba(255,194,75,.45))}
+.game.sudden .player-card.danger{--ringc:var(--red)}
+.sudden-strip{display:none;align-items:center;justify-content:center;gap:14px;padding:5px 12px;border-radius:12px;background:rgba(255,194,75,.08);border:1px solid rgba(255,194,75,.25);font-size:12px;font-weight:800}
+.game.sudden .sudden-strip{display:flex}
+.sudden-dots{display:inline-flex;gap:4px;align-items:center;margin-left:5px}
+.sudden-dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.16);display:inline-block}
+.sudden-dot.ok{background:var(--lime);box-shadow:0 0 6px rgba(55,217,138,.6)}
+.sudden-dot.ko{background:var(--red)}
+.sudden-dot.now{box-shadow:0 0 0 2px var(--coral)}
+
+/* Modo compacto automático cuando se abre el teclado virtual en iPhone/móvil */
+body.kb-open .top{display:none}
+body.kb-open .status .scoreline{padding:0}
+body.kb-open .score{padding:5px 10px;border-radius:11px}
+body.kb-open .boards{flex:0 0 auto;min-height:0;padding:2px 0}
+body.kb-open .rosco{width:84px!important;height:84px!important}
+body.kb-open .rosco::before,body.kb-open .letter-chip,body.kb-open .host-sprite,body.kb-open .rosco-center.has-host::after{display:none!important}
+body.kb-open .rosco-center{inset:0!important;background:linear-gradient(180deg,#fffaf2,#ffe3cf)!important}
+body.kb-open .rosco-center.has-host .center-label{position:static!important;width:100%!important;height:100%!important;border-radius:50%!important;filter:none!important}
+body.kb-open .rosco-center.has-host .center-label::after{display:none!important}
+body.kb-open .rosco-center.has-host .center-label strong{font-size:32px!important}
+body.kb-open .rosco-center.has-host .center-label[data-rule="CONTIENE"]::before{font-size:9px!important}
+body.kb-open .question{min-height:0!important;font-size:15.5px;line-height:1.3}
+body.kb-open .controls{display:none}
+
+/* Pantalla final: mini-tira visual de 25 letras + confeti liviano */
+.mini-rosco-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:8px;max-width:190px}
+.mini-dot{width:11px;height:11px;border-radius:50%;font-size:7px;font-weight:800;display:grid;place-items:center;color:rgba(0,0,0,.72);background:#263b4a}
+.mini-dot.correct{background:var(--lime)}
+.mini-dot.wrong{background:var(--red);color:#fff}
+.mini-dot.pending,.mini-dot.todo{background:var(--amber)}
+.confetti-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:95}
+@keyframes confettiFall{0%{transform:translate3d(var(--cx,0),-10vh,0) rotate(0deg);opacity:1}100%{transform:translate3d(calc(var(--cx,0) + var(--dx,20px)),105vh,0) rotate(620deg);opacity:0}}
+.confetti-piece{position:absolute;top:0;width:9px;height:14px;border-radius:2px;animation:confettiFall var(--dur,2.2s) cubic-bezier(.2,.7,.4,1) forwards}
+
+@media(prefers-reduced-motion:reduce){
+  .player-card.card-enter .rosco,.letter-chip.just-correct,.letter-chip.just-wrong,.letter-chip.just-pending,.btn-mic.is-listening,.confetti-piece{animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -282,6 +359,7 @@ body.no-voice .answer-row{border-color:rgba(255,106,61,.5)}
         <summary aria-label="Opciones" title="Opciones">•••</summary>
         <div class="options-menu">
           <button id="soundBtn" aria-pressed="true">Voz ON</button>
+          <button id="spicyBtn" aria-pressed="true">🌶 Conductor: Picante</button>
           <button id="musicBtn" aria-pressed="false">♫ OFF</button>
           <button id="fxBtn" aria-pressed="true">🎵 FX ON</button>
           <button id="restartBtn" class="btn-restart" aria-label="Reiniciar partida">↻ Reiniciar</button>
@@ -295,13 +373,16 @@ body.no-voice .answer-row{border-color:rgba(255,106,61,.5)}
 <p role="status">El rosco de a dos</p>
 <div class="local-section"><h2>Juego local</h2><p>Dos jugadores en este dispositivo</p>
     <div class="setup-grid">
-      <div class="setup-field">
-        <label for="name1">JUGADOR 1</label>
-        <input id="name1" maxlength="18" value="Mamba" placeholder="Nombre del jugador 1">
-      </div>
-      <div class="setup-field">
-        <label for="name2">JUGADOR 2</label>
-        <input id="name2" maxlength="18" value="Facu" placeholder="Nombre del jugador 2">
+      <div class="setup-names-row">
+        <div class="setup-field">
+          <label for="name1">EMPIEZA (J1)</label>
+          <input id="name1" maxlength="18" value="Mamba" placeholder="Jugador 1">
+        </div>
+        <button id="swapNamesBtn" class="swap-names-btn" type="button" aria-label="Invertir quién empieza" title="Invertir quién empieza">⇄</button>
+        <div class="setup-field">
+          <label for="name2">JUGADOR 2</label>
+          <input id="name2" maxlength="18" value="Facu" placeholder="Jugador 2">
+        </div>
       </div>
       <div class="setup-field timer-field">
         <label for="timerSelect">TIEMPO POR JUGADOR</label>
@@ -352,29 +433,31 @@ body.no-voice .answer-row{border-color:rgba(255,106,61,.5)}
       <div class="scoreline">
         <div class="score">
           <span id="scoreName1" class="player-label">Mamba</span>
-          <strong class="hits"><span class="hit-good">✓ <span id="scoreMamba">0</span></span><span class="hit-bad">✕ <span id="wrongMamba">0</span></span></strong>
+          <strong class="hits"><span class="hit-good">✓ <span id="scoreMamba">0</span></span><span class="hit-bad">✕ <span id="wrongMamba">0</span></span><span id="streak1" class="hit-streak" hidden></span></strong>
           <div id="timer1" class="timer">02:30</div>
         </div>
         <div class="score">
           <span id="scoreName2" class="player-label">Facu</span>
-          <strong class="hits"><span class="hit-good">✓ <span id="scoreFacu">0</span></span><span class="hit-bad">✕ <span id="wrongFacu">0</span></span></strong>
+          <strong class="hits"><span class="hit-good">✓ <span id="scoreFacu">0</span></span><span class="hit-bad">✕ <span id="wrongFacu">0</span></span><span id="streak2" class="hit-streak" hidden></span></strong>
           <div id="timer2" class="timer">02:30</div>
         </div>
       </div>
+      <div id="suddenStrip" class="sudden-strip" aria-live="polite"></div>
+      <div id="matchPointBanner" class="match-point-banner" hidden></div>
     </section>
 
     <section class="boards">
       <article id="cardMamba" class="card player-card active">
         <div class="player-head"><h2 id="boardName1">Mamba</h2><div id="statsMamba" class="mini">0 bien · 0 mal · 0 pendientes</div></div>
         <div id="roscoMamba" class="rosco">
-          <div class="rosco-center has-host"><div class="host-sprite" aria-hidden="true"></div><div class="center-label"><strong id="centerMamba">A</strong><span id="centerName1">MAMBA</span></div></div>
+          <div class="rosco-center has-host"><div class="host-sprite" aria-hidden="true"></div><div class="center-label" role="button" tabindex="0" aria-label="Repetir definición"><strong id="centerMamba">A</strong><span id="centerName1">MAMBA</span><i class="repeat-badge" aria-hidden="true">🔊</i></div></div>
         </div>
       </article>
 
       <article id="cardFacu" class="card player-card">
         <div class="player-head"><h2 id="boardName2">Facu</h2><div id="statsFacu" class="mini">0 bien · 0 mal · 0 pendientes</div></div>
         <div id="roscoFacu" class="rosco">
-          <div class="rosco-center has-host"><div class="host-sprite" aria-hidden="true"></div><div class="center-label"><strong id="centerFacu">A</strong><span id="centerName2">FACU</span></div></div>
+          <div class="rosco-center has-host"><div class="host-sprite" aria-hidden="true"></div><div class="center-label" role="button" tabindex="0" aria-label="Repetir definición"><strong id="centerFacu">A</strong><span id="centerName2">FACU</span><i class="repeat-badge" aria-hidden="true">🔊</i></div></div>
         </div>
       </article>
 
@@ -411,14 +494,15 @@ body.no-voice .answer-row{border-color:rgba(255,106,61,.5)}
     <h2 id="winnerText"></h2>
     <p id="winnerSub"></p>
     <div class="result-grid">
-      <div class="result-box"><span id="finalName1">Mamba</span><strong id="finalMamba">0</strong><span class="muted">aciertos</span><span id="finalStats1" class="stat-line"></span></div>
-      <div class="result-box"><span id="finalName2">Facu</span><strong id="finalFacu">0</strong><span class="muted">aciertos</span><span id="finalStats2" class="stat-line"></span></div>
+      <div class="result-box"><span id="finalName1">Mamba</span><strong id="finalMamba">0</strong><span class="muted">aciertos</span><span id="finalStats1" class="stat-line"></span><div id="finalRosco1" class="mini-rosco-strip" aria-hidden="true"></div></div>
+      <div class="result-box"><span id="finalName2">Facu</span><strong id="finalFacu">0</strong><span class="muted">aciertos</span><span id="finalStats2" class="stat-line"></span><div id="finalRosco2" class="mini-rosco-strip" aria-hidden="true"></div></div>
     </div>
     <p id="historyLine" class="history-line" hidden></p>
     <details id="reviewBox" class="review"><summary>Ver las que no salieron</summary><div id="reviewList"></div></details>
     <button id="playAgainBtn" class="start">JUGAR DE NUEVO</button>
   </section>
 </div>
+<div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
 <div id="toast" class="toast"></div><div id="resultFlash" class="result-flash" role="status"><div class="result-flash__box"><div id="resultFlashTitle" class="result-flash__title"></div><div id="resultFlashAnswer" class="result-flash__answer"></div></div></div>
 
 
@@ -521,15 +605,39 @@ function setupMusic(){const button=document.querySelector('#musicBtn');button.ad
     railPlayer:$("#railPlayer"),railPass:$("#railPass"),railRepeat:$("#railRepeat"),
     createOnline:$("#createOnlineBtn"),showJoin:$("#showJoinBtn"),onlinePanel:$("#onlinePanel"),onlineName:$("#onlineName"),
     joinRow:$("#joinRow"),roomCodeInput:$("#roomCodeInput"),joinOnline:$("#joinOnlineBtn"),roomInfo:$("#roomInfo"),
-    roomCode:$("#roomCode"),roomStatus:$("#roomStatus"),onlineError:$("#onlineError"),onlineLive:$("#onlineLive")
+    roomCode:$("#roomCode"),roomStatus:$("#roomStatus"),onlineError:$("#onlineError"),onlineLive:$("#onlineLive"),
+    spicy:$("#spicyBtn"),swapNames:$("#swapNamesBtn"),suddenStrip:$("#suddenStrip"),matchPoint:$("#matchPointBanner"),
+    streak1:$("#streak1"),streak2:$("#streak2"),finalRosco1:$("#finalRosco1"),finalRosco2:$("#finalRosco2"),confetti:$("#confettiLayer")
   };
 
 
   const TURN_STATE={READING:"READING",ANSWERING:"ANSWERING",VALIDATING:"VALIDATING",SWITCHING:"SWITCHING"};
+  const SUDDEN_LIMIT_MS=15000,HOLD_SWITCH_MS=500,PREFS_KEY="mamba:prefs:v1";
   const FISH_INTRO={general:"Bienvenidos a Mambapalabra. Veinticinco letras, un desafío. ¿Estás listo para jugar?",solo:"El rosco está preparado. Concentración, que empieza el desafío. ¡Vamos con la A!",online:"¡Ya están los dos jugadores! El duelo está por comenzar. Dos participantes, veinticinco letras y un solo ganador. ¡Que comience Mambapalabra!"};
   let generalIntroPlayed=false,onlineIntroPlayingMatch=null;
   const introMatchesPlayed=new Set();
-  let speechOn=true,fxOn=true,recognition=null,listening=false,recognitionContext=null,recognitionEngineActive=false,recognitionStopping=false,recognitionIdleWaiters=[],game=null;
+  let speechOn=true,fxOn=true,spicyMode=true,lastTickSecond=null,visualHoldOwner=null,visualHoldTimer=null,lastChipFx=null,recognition=null,listening=false,recognitionContext=null,recognitionEngineActive=false,recognitionStopping=false,recognitionIdleWaiters=[],game=null;
+  function clearVisualHold(){
+    if(visualHoldTimer){clearTimeout(visualHoldTimer);visualHoldTimer=null;}
+    if(visualHoldOwner!==null){
+      visualHoldOwner=null;
+      if(game&&!game.over){
+        const inCard=game.active===0?els.cardMamba:els.cardFacu;
+        els.cardMamba.classList.toggle("active",game.active===0);
+        els.cardFacu.classList.toggle("active",game.active===1);
+        inCard.classList.remove("card-enter");void inCard.offsetWidth;inCard.classList.add("card-enter");
+        requestAnimationFrame(fitMobileRing);
+      }
+    }
+  }
+  function triggerVisualHold(previousOwner,ms=HOLD_SWITCH_MS){
+    clearTimeout(visualHoldTimer);
+    if(previousOwner===game?.active){visualHoldOwner=null;return;}
+    visualHoldOwner=previousOwner;
+    els.cardMamba.classList.toggle("active",previousOwner===0);
+    els.cardFacu.classList.toggle("active",previousOwner===1);
+    visualHoldTimer=setTimeout(()=>clearVisualHold(),ms);
+  }
 
 
   const SUPABASE_URL="https://qbzrqinnhrgeqvgtifrt.supabase.co";
@@ -542,14 +650,14 @@ function setupMusic(){const button=document.querySelector('#musicBtn');button.ad
   function onlineState(){
     if(!game)return {};
     let timerEndsAt=null;
-    if(game.timerId&&game.timerStartedAt!==null&&game.timerOwner===game.active)timerEndsAt=Date.now()+effectiveTimeMs(game.active);
-    return {audioFailed:!!game.audioFailed,matchId:game.matchId,writerId:online.writerId,handoffLead:game.handoffLead||"",suddenQuestion:game.suddenQuestion||null,resultReason:game.resultReason||null,active:game.active,suddenDeath:game.suddenDeath,suddenRound:game.suddenRound,suddenScores:game.suddenScores,reserveUsed:Array.from(game.reserveUsed||[]),over:game.over,turnState:game.turnState,turnToken:game.turnToken,players:game.players,timerEndsAt};
+    if(game.timerId&&game.timerStartedAt!==null&&game.timerOwner===game.active)timerEndsAt=Date.now()+(game.suddenDeath?effectiveSuddenMs():effectiveTimeMs(game.active));
+    return {audioFailed:!!game.audioFailed,matchId:game.matchId,writerId:online.writerId,handoffLead:game.handoffLead||"",suddenQuestion:game.suddenQuestion||null,suddenHistory:game.suddenHistory||[[],[]],suddenTimeMs:game.suddenDeath?effectiveSuddenMs():SUDDEN_LIMIT_MS,resultReason:game.resultReason||null,active:game.active,suddenDeath:game.suddenDeath,suddenRound:game.suddenRound,suddenScores:game.suddenScores,reserveUsed:Array.from(game.reserveUsed||[]),over:game.over,turnState:game.turnState,turnToken:game.turnToken,players:game.players,timerEndsAt};
   }
   function onlineHydrate(st){
     if(!st||!Array.isArray(st.players))return false;
-    stopRecognition();pauseTimer();
+    clearVisualHold();stopRecognition();pauseTimer();
     if(!(onlineIntroPlayingMatch===st.matchId&&online.role==="guest"&&Number(st.active)!==online.slot))cancelHostSpeech();
-    game={audioFailed:!!st.audioFailed,handoffLead:st.handoffLead||"",matchId:st.matchId||"legacy",suddenQuestion:st.suddenQuestion||null,resultReason:st.resultReason||null,players:st.players,active:Number(st.active)||0,suddenDeath:!!st.suddenDeath,suddenRound:Number(st.suddenRound)||0,suddenScores:Array.isArray(st.suddenScores)?st.suddenScores:[0,0],reserveUsed:new Set(st.reserveUsed||[]),over:!!st.over,turnState:st.turnState||TURN_STATE.SWITCHING,turnToken:Number(st.turnToken)||0,timerId:null,timerStartedAt:null,timerOwner:null,timerRunId:0};
+    game={audioFailed:!!st.audioFailed,handoffLead:st.handoffLead||"",matchId:st.matchId||"legacy",suddenQuestion:st.suddenQuestion||null,suddenHistory:Array.isArray(st.suddenHistory)?st.suddenHistory:[[],[]],suddenTimeMs:Number.isFinite(st.suddenTimeMs)?st.suddenTimeMs:SUDDEN_LIMIT_MS,resultReason:st.resultReason||null,players:st.players,active:Number(st.active)||0,suddenDeath:!!st.suddenDeath,suddenRound:Number(st.suddenRound)||0,suddenScores:Array.isArray(st.suddenScores)?st.suddenScores:[0,0],reserveUsed:new Set(st.reserveUsed||[]),over:!!st.over,turnState:st.turnState||TURN_STATE.SWITCHING,turnToken:Number(st.turnToken)||0,timerId:null,timerStartedAt:null,timerOwner:null,timerRunId:0};
     online.remoteTimerEndsAt=st.timerEndsAt||null;
     applyDisplayNames(game.players);
     els.lobby.hidden=true;els.end.hidden=!game.over;els.game.hidden=game.over;
@@ -593,6 +701,10 @@ function setupMusic(){const button=document.querySelector('#musicBtn');button.ad
         if(Number.isFinite(row.game_state.timerEndsAt))game.players[game.active].timeMs=Math.max(0,Math.min(game.players[game.active].timeMs,row.game_state.timerEndsAt-Date.now()));
         if(game.players[game.active].timeMs<=0){game.timerOwner=game.active;handleTimeUp(game.active,game.timerRunId);return;}
         startTimer(game.active);
+      }else{
+        if(Number.isFinite(row.game_state.timerEndsAt))game.suddenTimeMs=Math.max(0,Math.min(game.suddenTimeMs||SUDDEN_LIMIT_MS,row.game_state.timerEndsAt-Date.now()));
+        if(game.suddenTimeMs<=0){game.timerOwner=game.active;handleSuddenTimeUp(game.active,game.timerRunId);return;}
+        startSuddenTimer(game.active);
       }
       updateTurnControls();return;
     }
@@ -761,7 +873,7 @@ function setupMusic(){const button=document.querySelector('#musicBtn');button.ad
     }finally{
       if(session===online.session){
         online.inFlight=false;updateTurnControls();
-        if(!online.syncError&&game&&!game.over&&isMyOnlineTurn()&&game.turnState===TURN_STATE.ANSWERING){startTimer(game.active);}
+        if(!online.syncError&&game&&!game.over&&isMyOnlineTurn()&&game.turnState===TURN_STATE.ANSWERING){if(game.suddenDeath)startSuddenTimer(game.active);else startTimer(game.active);}
       }
     }
   }
@@ -808,12 +920,23 @@ Object.assign(STATIC_AUDIO,{"A: Dicho de un sabor intenso y desagradable, como e
   };
 
   function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
-  // Frases del conductor al fallar en el rosco; no repite la anterior.
+  // Frases del conductor: modo Picante (75% Pasapalabra / 25% Diushhbag, ¡Cagón! al 2º seguido, chistes en error) vs Clásico.
   const PASS_LEAD="Diushhbag.",PASS_STREAK_LEAD="¡Cagón!",STREAK5_LEAD="¡Fua, Einstein!";
   const QUICK_LEADS=["Pasapalabra.",PASS_LEAD,PASS_STREAK_LEAD];
   const WRONG_LEADS=["Incorrecto.","Ah… no tenés idea.","Incorrecto. ¿Fuiste al colegio?","¿Me estás cargando?","Volvé al colegio."];
   let lastWrongLead="";
-  function pickWrongLead(){const opts=WRONG_LEADS.filter(x=>x!==lastWrongLead);lastWrongLead=pick(opts);return lastWrongLead;}
+  function pickWrongLead(){
+    if(!spicyMode)return "Incorrecto.";
+    const opts=WRONG_LEADS.filter(x=>x!==lastWrongLead);lastWrongLead=pick(opts);return lastWrongLead;
+  }
+  function pickPassLead(passStreak){
+    if(!spicyMode)return "Pasapalabra.";
+    if(passStreak>=2)return PASS_STREAK_LEAD;
+    return Math.random()<.25?PASS_LEAD:"Pasapalabra.";
+  }
+  function pickOkLead(okStreak){
+    return (spicyMode&&okStreak>0&&okStreak%5===0)?STREAK5_LEAD:"Correcto.";
+  }
   function normalize(s){
     let t=String(s||"").toLowerCase().replace(/ñ/g,"__enie__");
     if(t.normalize)t=t.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -967,12 +1090,35 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
   function formatTime(ms){const total=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(total/60)).padStart(2,"0")+":"+String(total%60).padStart(2,"0");}
   function effectiveTimeMs(index){
     if(!game)return 0;let ms=game.players[index].timeMs;
-    if(index===game.timerOwner&&game.timerId&&game.timerStartedAt!==null)ms-=Math.max(0,performance.now()-game.timerStartedAt);
-    else if(online.enabled&&index===game.active&&index!==online.slot&&game.turnState===TURN_STATE.ANSWERING&&online.remoteTimerEndsAt)ms=Math.min(ms,online.remoteTimerEndsAt-Date.now());
+    if(!game.suddenDeath&&index===game.timerOwner&&game.timerId&&game.timerStartedAt!==null)ms-=Math.max(0,performance.now()-game.timerStartedAt);
+    else if(!game.suddenDeath&&online.enabled&&index===game.active&&index!==online.slot&&game.turnState===TURN_STATE.ANSWERING&&online.remoteTimerEndsAt)ms=Math.min(ms,online.remoteTimerEndsAt-Date.now());
+    return Math.max(0,ms);
+  }
+  function effectiveSuddenMs(){
+    if(!game||!game.suddenDeath)return 0;let ms=Number.isFinite(game.suddenTimeMs)?game.suddenTimeMs:SUDDEN_LIMIT_MS;
+    if(game.timerId&&game.timerStartedAt!==null&&game.timerOwner===game.active)ms-=Math.max(0,performance.now()-game.timerStartedAt);
+    else if(online.enabled&&game.active!==online.slot&&game.turnState===TURN_STATE.ANSWERING&&online.remoteTimerEndsAt)ms=Math.min(ms,online.remoteTimerEndsAt-Date.now());
     return Math.max(0,ms);
   }
   function renderTimers(runId){
-    if(!game)return;const t1=effectiveTimeMs(0),t2=effectiveTimeMs(1);
+    if(!game)return;
+    if(game.suddenDeath){
+      const sm=effectiveSuddenMs(),sec=Math.max(0,Math.ceil(sm/1000));
+      const activeTimer=game.active===0?els.timer1:els.timer2,otherTimer=game.active===0?els.timer2:els.timer1;
+      activeTimer.textContent=formatTime(sm);otherTimer.textContent="--:--";
+      activeTimer.classList.toggle("danger",sm<=5000);otherTimer.classList.remove("danger");
+      const activeCard=game.active===0?els.cardMamba:els.cardFacu,otherCard=game.active===0?els.cardFacu:els.cardMamba;
+      activeCard.style.setProperty("--time",Math.max(0,Math.min(1,sm/SUDDEN_LIMIT_MS)));otherCard.style.setProperty("--time",1);
+      activeCard.classList.toggle("danger",sm<=5000);otherCard.classList.remove("danger");
+      if(game.turnState===TURN_STATE.ANSWERING&&!host.speaking){
+        if(sm<=5000&&host2.mode==="idle")setHost("think");
+        if(sec>=1&&sec<=5&&sec!==lastTickSecond&&game.timerId){lastTickSecond=sec;tone("tick",sec);}
+      }
+      const owner=game.timerOwner;
+      if(!game.over&&game.timerId&&owner!==null&&owner!==undefined&&(runId===game.timerRunId)&&sm<=0)handleSuddenTimeUp(owner,game.timerRunId);
+      return;
+    }
+    const t1=effectiveTimeMs(0),t2=effectiveTimeMs(1);
     els.timer1.textContent=formatTime(t1);els.timer2.textContent=formatTime(t2);
     els.timer1.classList.toggle("danger",t1<=30000);els.timer2.classList.toggle("danger",t2<=30000);
     // Anillo de tiempo alrededor del rosco (solo visual).
@@ -984,6 +1130,11 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     els.orbP2.classList.toggle("active-turn",game.active===1);
     els.orbP1.classList.toggle("danger",t1<=30000);
     els.orbP2.classList.toggle("danger",t2<=30000);
+    const activeMs=game.active===0?t1:t2,activeSec=Math.max(0,Math.ceil(activeMs/1000));
+    if(game.turnState===TURN_STATE.ANSWERING&&!host.speaking){
+      if(activeMs<=30000&&host2.mode==="idle")setHost("think");
+      if(activeSec>=1&&activeSec<=10&&activeSec!==lastTickSecond&&game.timerId){lastTickSecond=activeSec;tone("tick",activeSec);}
+    }
     const owner=game.timerOwner;
     if(!game.over&&!game.suddenDeath&&game.timerId&&owner!==null&&owner!==undefined&&
        (runId===game.timerRunId)&&effectiveTimeMs(owner)<=0)handleTimeUp(owner,game.timerRunId);
@@ -994,19 +1145,40 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     if(!p||p.done||p.timedOut)return;
     if(online.enabled&&(!isMyOnlineTurn()||owner!==online.slot))return;
     if(p.timeMs<=0){game.timerOwner=owner;handleTimeUp(owner,game.timerRunId);return;}
+    lastTickSecond=null;
+    game.timerOwner=owner;game.timerStartedAt=performance.now();const runId=++game.timerRunId,instance=game;
+    game.timerId=setInterval(()=>{if(game===instance)renderTimers(runId);},200);renderTimers(runId);scheduleOnlineSync();
+  }
+  function startSuddenTimer(owner=game&&game.active){
+    if(!game||game.over||isLocalPaused()||!game.suddenDeath||game.timerId||game.turnState!==TURN_STATE.ANSWERING||owner!==game.active)return;
+    if(online.enabled&&(!isMyOnlineTurn()||owner!==online.slot))return;
+    if(!Number.isFinite(game.suddenTimeMs))game.suddenTimeMs=SUDDEN_LIMIT_MS;
+    if(game.suddenTimeMs<=0){game.timerOwner=owner;handleSuddenTimeUp(owner,game.timerRunId);return;}
+    lastTickSecond=null;
     game.timerOwner=owner;game.timerStartedAt=performance.now();const runId=++game.timerRunId,instance=game;
     game.timerId=setInterval(()=>{if(game===instance)renderTimers(runId);},200);renderTimers(runId);scheduleOnlineSync();
   }
   function pauseTimer(){
     if(!game)return;
     const owner=game.timerOwner;
-    if(game.timerId&&game.timerStartedAt!==null&&owner!==null&&owner!==undefined&&game.players[owner]){
-      const p=game.players[owner];p.timeMs=Math.max(0,p.timeMs-Math.max(0,performance.now()-game.timerStartedAt));
+    if(game.timerId&&game.timerStartedAt!==null&&owner!==null&&owner!==undefined){
+      const elapsed=Math.max(0,performance.now()-game.timerStartedAt);
+      if(game.suddenDeath)game.suddenTimeMs=Math.max(0,(Number.isFinite(game.suddenTimeMs)?game.suddenTimeMs:SUDDEN_LIMIT_MS)-elapsed);
+      else if(game.players[owner]){const p=game.players[owner];p.timeMs=Math.max(0,p.timeMs-elapsed);}
     }
     if(game.timerId)clearInterval(game.timerId);
     game.timerId=null;game.timerStartedAt=null;game.timerOwner=null;game.timerRunId++;renderTimers();
   }
 
+  function updateRepeatBubbles(){
+    const can=!!game&&!game.over&&speechOn&&isMyOnlineTurn()&&!isLocalPaused()&&game.turnState===TURN_STATE.ANSWERING;
+    [els.centerMamba,els.centerFacu].forEach((el,i)=>{
+      const label=el?.parentElement;if(!label)return;
+      const activeBubble=can&&game.active===i;
+      label.classList.toggle("can-repeat",activeBubble);
+      if(!activeBubble)label.classList.remove("replaying");
+    });
+  }
   function updateRecoveryControl(){
     const show=!!game&&!game.over&&((game.audioFailed&&isMyOnlineTurn()&&!isLocalPaused())||(online.enabled&&online.syncError));
     els.repeat.hidden=!show;els.repeat.classList.toggle("recovery-visible",show);
@@ -1014,12 +1186,13 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
   }
   function updateTurnControls(){
     if(!game||game.over)return;
-    updatePauseControl();
+    updatePauseControl();updateRepeatBubbles();
     if(game.suddenDeath){updateSuddenControls();return;}
     const answering=game.turnState===TURN_STATE.ANSWERING;
     const mine=isMyOnlineTurn()&&!isLocalPaused();
     const canRespond=mine&&answering;
     els.mic.disabled=!canRespond;
+    if(!canRespond)els.mic.classList.remove("is-listening");
     els.pass.disabled=!(mine&&answering);els.text.disabled=!(mine&&answering);els.send.disabled=!(mine&&answering);els.repeat.disabled=!(mine&&(answering||game.audioFailed));
     if(online.enabled&&online.syncError){els.repeat.disabled=false;els.repeat.textContent="↻ REINTENTAR SYNC";}else els.repeat.textContent="🔊 REPETIR";
     updateRecoveryControl();
@@ -1035,12 +1208,20 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     const [row]=HOST_ANIM[host2.mode],pos=(host2.frame*100/7)+"% "+(row*10)+"%";
     document.querySelectorAll(".host-sprite").forEach(el=>{el.style.backgroundPosition=pos;});
   }
+  function ambientHostMode(){
+    if(!game||game.over||isLocalPaused())return "idle";
+    if(game.turnState===TURN_STATE.ANSWERING&&!host.speaking){
+      const rem=game.suddenDeath?effectiveSuddenMs():effectiveTimeMs(game.active);
+      if(rem<=(game.suddenDeath?5000:30000))return "think";
+    }
+    return "idle";
+  }
   function hostTick(now){
     host2.raf=requestAnimationFrame(hostTick);
     if(host2.pending&&performance.now()>=host2.holdUntil){const m=host2.pending;host2.pending=null;setHost(m);return;}
     if(host2.reduce)return;
-    // Quieto salvo que un participante haga algo: al terminar la reacción vuelve al cuadro de reposo y frena el loop.
-    if(host2.mode==="idle"||(HOST_HOLD[host2.mode]&&performance.now()>=host2.holdUntil+400)){setHost("idle");return;}
+    // Quieto salvo en acciones, lectura (explain) o peligro <=30s (think).
+    if(host2.mode==="idle"||(HOST_HOLD[host2.mode]&&performance.now()>=host2.holdUntil+400)){setHost(ambientHostMode());return;}
     const [,frames,ms]=HOST_ANIM[host2.mode];
     if(now-host2.last<ms)return;host2.last=now;
     const holding=performance.now()<host2.holdUntil;
@@ -1048,13 +1229,14 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     host2.frame=HOST_HOLD[host2.mode]&&holding?Math.min(frames-1,host2.frame+1):(host2.frame+1)%frames;
     drawHost();
   }
-  function setHost(mode){
+  function setHost(mode,force=false){
     if(!HOST_ANIM[mode])mode="idle";
     const hold=HOST_HOLD[mode]||0;
-    if(!hold&&performance.now()<host2.holdUntil){host2.pending=mode;return;}
+    if(!force&&!hold&&performance.now()<host2.holdUntil){host2.pending=mode;return;}
+    if(force)host2.holdUntil=0;
     host2.mode=mode;host2.frame=0;host2.last=performance.now();host2.pending=null;
     if(hold)host2.holdUntil=performance.now()+hold;
-    if(host2.reduce&&hold)setTimeout(()=>setHost("idle"),hold+450);
+    if(host2.reduce&&hold)setTimeout(()=>setHost(ambientHostMode()),hold+450);
     drawHost();
     if(mode==="idle"||host2.reduce){if(host2.raf){cancelAnimationFrame(host2.raf);host2.raf=0;}}
     else if(!host2.raf)host2.raf=requestAnimationFrame(hostTick);
@@ -1065,11 +1247,15 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     if(state!==TURN_STATE.ANSWERING)pauseTimer();
     if(state===TURN_STATE.SWITCHING)game.turnToken++;
     game.turnState=state;
+    els.transcript.classList.remove("is-interim");
     // La definición se muestra recién cuando el conductor empieza a leerla (no durante la intro ni el cambio de turno).
     if(state===TURN_STATE.SWITCHING||state===TURN_STATE.READING)els.question.classList.add("clue-wait");
     else els.question.classList.remove("clue-wait");
     if(state===TURN_STATE.READING){els.transcript.textContent="Escuchá la definición…";}
-    else if(state===TURN_STATE.ANSWERING){warmTurnAudio();els.transcript.textContent=game.audioFailed?"Audio no disponible. Leé la definición y respondé por texto o voz.":"Tocá RESPONDER para hablar, o escribí.";}
+    else if(state===TURN_STATE.ANSWERING){
+      clearVisualHold();warmTurnAudio();setHost(ambientHostMode(),true);
+      els.transcript.textContent=game.audioFailed?"Audio no disponible. Leé la definición y respondé por texto o voz.":"Tocá RESPONDER para hablar, o escribí.";
+    }
     updateTurnControls();scheduleOnlineSync();
   }
 
@@ -1090,12 +1276,12 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
       // Abandon unfinished dictation only; an accepted sudden-death answer is
       // still being processed asynchronously and must not be accepted twice.
       if(game.turnState===TURN_STATE.VALIDATING&&recognitionContext&&!recognitionContext.handled)setTurnState(TURN_STATE.ANSWERING);
-      stopRecognition();host.pausePlayback?.();els.transcript.textContent="Partida en pausa.";
+      stopRecognition();host.pausePlayback?.();setHost("idle",true);els.transcript.textContent="Partida en pausa.";
     }
     else{
       host.resumePlayback?.();
       if(game.turnState===TURN_STATE.SWITCHING){if(game.suddenDeath)promptSudden();else turnPrompt();}
-      if(game.turnState===TURN_STATE.ANSWERING){startTimer(game.active);}
+      if(game.turnState===TURN_STATE.ANSWERING){if(game.suddenDeath)startSuddenTimer(game.active);else startTimer(game.active);setHost(ambientHostMode(),true);}
       els.transcript.textContent=game.turnState===TURN_STATE.READING?"Escuchá la definición…":"Tocá RESPONDER para hablar, o escribí.";
     }
     updatePauseControl();updateTurnControls();updateMusic();
@@ -1106,6 +1292,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
   });
   function markRecognitionEngineIdle(){
     recognitionEngineActive=false;recognitionStopping=false;listening=false;
+    els.mic.classList.remove("is-listening");els.transcript.classList.remove("is-interim");
     const waiters=recognitionIdleWaiters.splice(0);waiters.forEach(fn=>fn(true));
   }
   function waitForRecognitionIdle(maxWait=1500){
@@ -1425,10 +1612,11 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     }
     if(!host.unlocked)await unlockAudio();if(!stillValid())return;
     if(lead){const result=await hostSpeak(lead);if(!stillValid()||!readingCanFinish(result)||!await presenterBeat(WRONG_LEADS.includes(lead)||QUICK_LEADS.includes(lead)?0:PRESENTER_PAUSE_MS.result,stillValid))return;}
+    clearVisualHold();
     // Sin anuncio de nombres: el cambio de turno lo marcan los cues cortos.
     if(p.pendingJustStarted){p.pendingJustStarted=false;const result=await hostSpeak(pick(PHRASES.pending)());if(!stillValid()||!readingCanFinish(result)||!await presenterBeat(PRESENTER_PAUSE_MS.player,stillValid))return;}
     els.question.classList.remove("clue-wait");
-    const result=await hostSpeak(promptForItem(item));
+    const result=await hostSpeak(promptForItem(item),{onStart:()=>setHost("explain",true)});
     if(!stillValid()||!readingCanFinish(result))return;
     const stillCurrent=currentItem();if(!stillCurrent||stillCurrent.index!==itemIndex)return;
     setTurnState(TURN_STATE.ANSWERING);startTimer(owner);
@@ -1441,35 +1629,69 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     el.textContent=item?item.letter:"✓";
     const label=el.parentElement;if(label)label.dataset.rule=item&&item.rule==="CONTIENE"?"CONTIENE":"EMPIEZA";
   }
+  function computeMatchPointText(){
+    if(!game||game.over||game.suddenDeath)return "";
+    const p0=game.players[0],p1=game.players[1];
+    const rem0=p0.done||p0.timedOut?0:p0.items.filter(x=>x.state==="todo"||x.state==="pending").length;
+    const rem1=p1.done||p1.timedOut?0:p1.items.filter(x=>x.state==="todo"||x.state==="pending").length;
+    if(rem0===0&&rem1>0){
+      const diff=p0.correct-p1.correct;
+      if(diff<0)return `👑 ${p1.name} ya aseguró la victoria`;
+      if(diff===0)return `⚡ ${p1.name}: 1 acierto para ganar`;
+      if(diff+1<=rem1)return `⚡ ${p1.name}: ${diff} para empatar · ${diff+1} para ganar`;
+    }else if(rem1===0&&rem0>0){
+      const diff=p1.correct-p0.correct;
+      if(diff<0)return `👑 ${p0.name} ya aseguró la victoria`;
+      if(diff===0)return `⚡ ${p0.name}: 1 acierto para ganar`;
+      if(diff+1<=rem0)return `⚡ ${p0.name}: ${diff} para empatar · ${diff+1} para ganar`;
+    }else{
+      const activeP=player(),remA=game.active===0?rem0:rem1;
+      if(remA===1&&activeP.correct===24)return `🔥 ¡${activeP.name} a 1 letra del Rosco Perfecto!`;
+    }
+    return "";
+  }
   function syncUI(){
     if(!game||game.over||game.suddenDeath)return;const p=player(),item=currentItem();if(!item)return;
     els.game.classList.remove("sudden");
+    if(els.suddenStrip)els.suddenStrip.innerHTML="";
     els.activeName.textContent=p.name;if(els.railPlayer)els.railPlayer.textContent=p.name;els.currentLetter.textContent=item.letter;els.question.textContent=item.clue;if(game.turnState===TURN_STATE.SWITCHING)els.question.classList.add("clue-wait");els.transcript.textContent="Esperando respuesta…";els.text.value="";
     const cm=currentItemFor(game.players[0]),cf=currentItemFor(game.players[1]);setCenterLetter(els.centerMamba,cm);setCenterLetter(els.centerFacu,cf);
     els.scoreMamba.textContent=game.players[0].correct;els.scoreFacu.textContent=game.players[1].correct;
     $("#wrongMamba").textContent=game.players[0].wrong;$("#wrongFacu").textContent=game.players[1].wrong;
+    [els.streak1,els.streak2].forEach((el,i)=>{
+      if(!el)return;const st=game.players[i].okStreak||0;
+      el.hidden=st<2;if(st>=2)el.textContent="🔥"+st;
+    });
+    const fx=lastChipFx;lastChipFx=null;
     ["Mamba","Facu"].forEach((slot,idx)=>{
       const pp=game.players[idx];$("#stats"+slot).textContent=`${pp.correct} bien · ${pp.wrong} mal · ${pp.items.filter(x=>x.state==="pending").length} pendientes`;
       document.querySelectorAll(`.letter-chip[data-player="${slot}"]`).forEach(chip=>{
         const it=pp.items[Number(chip.dataset.index)];chip.className="letter-chip";
         if(it.state==="disabled"){chip.classList.add("disabled");chip.title="Audio nuevo pendiente";}else chip.removeAttribute("title");
         if(it.state==="correct")chip.classList.add("correct");if(it.state==="wrong")chip.classList.add("wrong");if(it.state==="pending")chip.classList.add("pending");
-        if(idx===game.active&&it.index===item.index)chip.classList.add("current");
+        if(idx===game.active&&it.index===item.index&&visualHoldOwner===null)chip.classList.add("current");
+        if(fx&&fx.slot===idx&&fx.index===it.index)chip.classList.add("just-"+fx.kind);
         let st=it.state==="correct"?"correcta":it.state==="wrong"?"incorrecta":it.state==="pending"?"pendiente":it.state==="disabled"?"no disponible":"sin responder";
         if(idx===game.active&&it.index===item.index)st="en juego";
         chip.setAttribute("aria-label",it.letter+", "+st);
       });
     });
-    els.cardMamba.classList.toggle("active",game.active===0);els.cardFacu.classList.toggle("active",game.active===1);renderTimers();
+    const visibleSlot=visualHoldOwner!==null?visualHoldOwner:game.active;
+    els.cardMamba.classList.toggle("active",visibleSlot===0);els.cardFacu.classList.toggle("active",visibleSlot===1);renderTimers();
     [els.timer1,els.timer2].forEach((el,i)=>el.closest(".score").classList.toggle("active-score",game.active===i));
     els.activeMeta.textContent=(p.phase==="first"?"Primera vuelta":"Pendientes")+" · "+formatTime(effectiveTimeMs(game.active))+" restantes"+(online.enabled?" · ONLINE":"");
+    if(els.matchPoint){const mp=computeMatchPointText();els.matchPoint.hidden=!mp;els.matchPoint.textContent=mp;}
     updateTurnControls();requestAnimationFrame(fitMobileRing);
   }
 
 
   function isCorrect(item,answer){const a=normalize(answer);if(!a)return false;return [item.answer].concat(item.aliases||[]).map(normalize).includes(a);}
   function answerTimeAvailable(){
-    if(game.suddenDeath||effectiveTimeMs(game.active)>0)return true;
+    if(game.suddenDeath){
+      if(effectiveSuddenMs()>0)return true;
+      game.timerOwner=game.active;handleSuddenTimeUp(game.active,game.timerRunId);return false;
+    }
+    if(effectiveTimeMs(game.active)>0)return true;
     // Inputs can arrive after the deadline but before the next 200 ms tick,
     // including a final transcript after onspeechend paused the timer.
     game.timerOwner=game.active;handleTimeUp(game.active,game.timerRunId);return false;
@@ -1483,24 +1705,30 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     const norm=normalize(answer);
     if(norm==="pasapalabra"||norm==="pasa palabra"){doPass(true);return;}
 
+    const previousOwner=game.active;
     if(isCorrect(item,answer)){
-      const pl=player();item.state="correct";pl.correct++;pl.okStreak++;pl.passStreak=0;const okLead=pl.okStreak%5===0?STREAK5_LEAD:"Correcto.";advanceWithinPlayer();tone("good");showFeedback("good","CORRECTO","",520);
+      const pl=player();item.state="correct";pl.correct++;pl.okStreak++;pl.passStreak=0;
+      lastChipFx={slot:previousOwner,index:item.index,kind:"correct"};
+      const okLead=pickOkLead(pl.okStreak);advanceWithinPlayer();
+      tone("good",pl.okStreak);haptic("good");
+      showFeedback("good",pl.okStreak>=5&&pl.okStreak%5===0?"¡RACHA ×"+pl.okStreak+"!":"CORRECTO","",520);
       const next=currentItem();setTurnState(TURN_STATE.SWITCHING);
       if(next){syncUI();turnPrompt(okLead);}
       else{
-        const other=1-game.active;
-        if(currentItemFor(game.players[other])){game.active=other;syncUI();turnPrompt(okLead,true);}
+        const other=1-previousOwner;
+        if(currentItemFor(game.players[other])){game.active=other;triggerVisualHold(previousOwner);syncUI();turnPrompt(okLead,true);}
         else finishOrSudden();
       }
     }else{
-      const previousOwner=game.active;
-      item.state="wrong";player().wrong++;player().okStreak=0;player().passStreak=0;advanceWithinPlayer();tone("bad");
+      item.state="wrong";player().wrong++;player().okStreak=0;player().passStreak=0;
+      lastChipFx={slot:previousOwner,index:item.index,kind:"wrong"};
+      advanceWithinPlayer();tone("bad");haptic("bad");
       const expected=item.answer,wrongLead=pickWrongLead(),other=1-previousOwner;
-      showFeedback("bad","INCORRECTO","ERA: "+expected.toUpperCase(),1100);setTurnState(TURN_STATE.SWITCHING);
+      showFeedback("bad","INCORRECTO","ERA: "+expected.toUpperCase(),1150);setTurnState(TURN_STATE.SWITCHING);
       const otherItem=currentItemFor(game.players[other]);
       if(otherItem){
-        // El cambio de jugador es inmediato; después habla el conductor.
-        game.active=other;syncUI();
+        // El estado cambia al instante pero el rosco saliente se sostiene ~500ms mientras arranca el cue.
+        game.active=other;triggerVisualHold(previousOwner);syncUI();
         turnPrompt(wrongLead,true);
       }else if(currentItemFor(game.players[previousOwner])){
         game.active=previousOwner;syncUI();turnPrompt(wrongLead);
@@ -1510,24 +1738,26 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
   function doPass(fromValidation=false){
     if(!game||game.over||isLocalPaused()||game.suddenDeath||!isMyOnlineTurn()||(!fromValidation&&game.turnState!==TURN_STATE.ANSWERING))return;
     if(!answerTimeAvailable())return;
+    const previousOwner=game.active;
     setTurnState(TURN_STATE.VALIDATING);stopRecognition();const p=player(),item=currentItem();if(!item)return;item.state="pending";
+    lastChipFx={slot:previousOwner,index:item.index,kind:"pending"};
     if(p.phase==="first")p.cursor++;else if(p.pendingQueue.length){const idx=p.pendingQueue.shift();p.pendingQueue.push(idx);}
-    p.okStreak=0;p.passStreak++;const passLead=p.passStreak>=2?PASS_STREAK_LEAD:PASS_LEAD;
-    tone("pass");showFeedback("pass","PASAPALABRA","",300);setTurnState(TURN_STATE.SWITCHING);const other=1-game.active;
-    if(currentItemFor(game.players[other])){game.active=other;syncUI();turnPrompt(passLead);}
+    p.okStreak=0;p.passStreak++;const passLead=pickPassLead(p.passStreak);
+    tone("pass");haptic("pass");showFeedback("pass","PASAPALABRA","",380);setTurnState(TURN_STATE.SWITCHING);const other=1-previousOwner;
+    if(currentItemFor(game.players[other])){game.active=other;triggerVisualHold(previousOwner);syncUI();turnPrompt(passLead);}
     else if(currentItemFor(p)){syncUI();turnPrompt(passLead);}else finishOrSudden();
   }
   function handleTimeUp(owner,runId){
     if(!game||game.over||game.suddenDeath||owner!==game.timerOwner||owner!==game.active||runId!==game.timerRunId)return;
-    pauseTimer();setTurnState(TURN_STATE.SWITCHING);stopRecognition();cancelHostSpeech();tone("timeout");showFeedback("timeout","TIEMPO","",720);const p=game.players[owner];p.timeMs=0;p.timedOut=true;p.done=true;toast("Tiempo terminado: "+p.name);
+    pauseTimer();setTurnState(TURN_STATE.SWITCHING);stopRecognition();cancelHostSpeech();tone("timeout");haptic("bad");showFeedback("timeout","TIEMPO","",800);const p=game.players[owner];p.timeMs=0;p.timedOut=true;p.done=true;toast("Tiempo terminado: "+p.name);
     const lead=pick(PHRASES.timeout)(p.name),other=1-owner;
-    if(currentItemFor(game.players[other])){game.active=other;syncUI();turnPrompt(lead,true);}
+    if(currentItemFor(game.players[other])){game.active=other;triggerVisualHold(owner);syncUI();turnPrompt(lead,true);}
     else{hostSpeak(lead);finishOrSudden();}
   }
   function finishOrSudden(){
     pauseTimer();
     if(currentItemFor(game.players[0])||currentItemFor(game.players[1])){
-      if(!currentItem()){game.active=1-game.active;syncUI();turnPrompt("Pasapalabra.");}
+      if(!currentItem()){const prev=game.active;game.active=1-prev;triggerVisualHold(prev);syncUI();turnPrompt("Pasapalabra.");}
       return;
     }
     const a=game.players[0].correct,b=game.players[1].correct;if(a===b)startSuddenDeath();else finishGame();
@@ -1540,8 +1770,25 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     const i=indices[secureRandomIndex(indices.length)],x=ACTIVE_QUESTION_POOL[i];game.reserveUsed.add(i);
     return{letter:x[0],answer:x[1],clue:x[2],aliases:x[3]||[],rule:x[4]||"EMPIEZA"};
   }
+  function renderSuddenStrip(){
+    if(!els.suddenStrip||!game)return;
+    const hist=game.suddenHistory||[[],[]];
+    const totalCols=Math.max(3,game.suddenRound||1,hist[0].length,hist[1].length);
+    const [n1,n2]=getDisplayNames(game.players);
+    const side=(idx,name)=>{
+      let dots="";
+      for(let r=0;r<totalCols;r++){
+        const v=hist[idx]?.[r];
+        const cls=v===true?"ok":v===false?"ko":(game.active===idx&&r===(game.suddenRound-1)?"now":"");
+        dots+=`<i class="sudden-dot ${cls}"></i>`;
+      }
+      return `<span>${esc(name)}<span class="sudden-dots">${dots}</span></span>`;
+    };
+    els.suddenStrip.innerHTML=side(0,n1)+`<span style="color:var(--amber)">⚡ R${game.suddenRound}</span>`+side(1,n2);
+  }
   function startSuddenDeath(){
-    pauseTimer();stopRecognition();cancelHostSpeech();game.suddenDeath=true;game.suddenRound=1;game.suddenScores=[0,0];
+    clearVisualHold();pauseTimer();stopRecognition();cancelHostSpeech();
+    game.suddenDeath=true;game.suddenRound=1;game.suddenScores=[0,0];game.suddenHistory=[[],[]];game.suddenTimeMs=SUDDEN_LIMIT_MS;
     game.active=0;game.suddenQuestion=pickReserve();
     if(!game.suddenQuestion){finishGame(true);return;}
     prefetchTexts([promptForItem(game.suddenQuestion)]);
@@ -1549,51 +1796,70 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
   }
   function updateSuddenControls(){
     const enabled=isMyOnlineTurn()&&!isLocalPaused()&&game.turnState===TURN_STATE.ANSWERING;
-    els.mic.disabled=!enabled;els.pass.disabled=true;els.text.disabled=!enabled;els.send.disabled=!enabled;els.repeat.disabled=!(enabled||(isMyOnlineTurn()&&!isLocalPaused()&&game.audioFailed));
-    updateRecoveryControl();
+    els.mic.disabled=!enabled;if(!enabled)els.mic.classList.remove("is-listening");
+    els.pass.disabled=true;els.text.disabled=!enabled;els.send.disabled=!enabled;els.repeat.disabled=!(enabled||(isMyOnlineTurn()&&!isLocalPaused()&&game.audioFailed));
+    updateRecoveryControl();updateRepeatBubbles();
     if(online.enabled&&online.syncError)els.repeat.disabled=false;
     if(els.railRepeat){els.railRepeat.disabled=els.repeat.disabled;els.railRepeat.querySelector("span").textContent=online.syncError?"REINTENTAR":"REPETIR";}
   }
   function renderSudden(){
     const p=player(),q=game.suddenQuestion;if(!q)return;
     els.game.classList.add("sudden");
-    els.activeName.textContent=p.name+" · Muerte súbita";els.activeMeta.textContent="Ronda "+game.suddenRound;
-    els.currentLetter.textContent=q.letter;setCenterLetter(game.active===0?els.centerMamba:els.centerFacu,q);els.question.textContent=q.clue;els.text.value="";els.transcript.textContent="Respondé por texto o dictado del teclado.";
-    els.cardMamba.classList.toggle("active",game.active===0);els.cardFacu.classList.toggle("active",game.active===1);
+    if(els.matchPoint)els.matchPoint.hidden=true;
+    els.activeName.textContent=p.name+" · Muerte súbita";els.activeMeta.textContent="Ronda "+game.suddenRound+" · 15 s por pregunta";
+    els.currentLetter.textContent=q.letter;setCenterLetter(game.active===0?els.centerMamba:els.centerFacu,q);els.question.textContent=q.clue;els.text.value="";
+    if(game.turnState===TURN_STATE.ANSWERING)els.transcript.textContent=document.body.classList.contains("no-voice")?"Respondé por texto o dictado del teclado.":"Tocá RESPONDER para hablar, o escribí.";
+    const visibleSlot=visualHoldOwner!==null?visualHoldOwner:game.active;
+    els.cardMamba.classList.toggle("active",visibleSlot===0);els.cardFacu.classList.toggle("active",visibleSlot===1);
     [els.timer1,els.timer2].forEach((el,i)=>el.closest(".score").classList.toggle("active-score",game.active===i));
-    renderTimers();updateSuddenControls();updatePauseControl();requestAnimationFrame(fitMobileRing);
+    renderSuddenStrip();renderTimers();updateSuddenControls();updatePauseControl();requestAnimationFrame(fitMobileRing);
   }
   async function promptSudden(lead=""){
     if(!game||game.over||!game.suddenDeath)return;
     if(!isMyOnlineTurn()){game.handoffLead=lead;scheduleOnlineSync();onlineSyncNow();return;}
     if(online.enabled&&game.turnState!==TURN_STATE.SWITCHING&&game.promptStartedToken===game.turnToken)return;
     const key=turnKey();if(online.enabled&&online.lastPromptKey===key)return;online.lastPromptKey=key;
-    game.handoffLead="";
+    game.handoffLead="";game.suddenTimeMs=SUDDEN_LIMIT_MS;
     const instance=game,q=game.suddenQuestion,token=++game.turnToken;game.promptStartedToken=token;stopRecognition();game.audioFailed=false;setTurnState(TURN_STATE.READING);renderSudden();
     const valid=()=>game===instance&&!game.over&&game.suddenDeath&&token===game.turnToken;
     const idle=await waitForRecognitionIdle();if(!valid())return;
     if(idle){
       if(lead){const result=await hostSpeak(lead);if(!valid()||!readingCanFinish(result)||!await presenterBeat(PRESENTER_PAUSE_MS.result,valid))return;}
-      els.question.classList.remove("clue-wait");const result=await hostSpeak(promptForItem(q));if(!valid()||!readingCanFinish(result))return;
+      clearVisualHold();
+      els.question.classList.remove("clue-wait");const result=await hostSpeak(promptForItem(q),{onStart:()=>setHost("explain",true)});if(!valid()||!readingCanFinish(result))return;
     }else els.transcript.textContent="Micrófono pendiente de cierre. Respondé por texto.";
-    setTurnState(TURN_STATE.ANSWERING);updateSuddenControls();
+    setTurnState(TURN_STATE.ANSWERING);renderSudden();startSuddenTimer(game.active);
   }
-  async function submitSudden(raw,fromRecognition=false){
-    if(!game||game.over||isLocalPaused()||!game.suddenDeath||!isMyOnlineTurn()||(!fromRecognition&&game.turnState!==TURN_STATE.ANSWERING))return;
-    const answer=String(raw||"").trim();if(!answer)return;
-    const instance=game,q=game.suddenQuestion,owner=game.active;
-    setTurnState(TURN_STATE.VALIDATING);stopRecognition();const ok=isCorrect(q,answer);
-    tone(ok?"good":"bad");setHost(ok?"jump":"fail");toast(ok?"Correcto":"Incorrecto. Era "+q.answer);
-    // La próxima pregunta se elige ya, así su audio baja mientras suena el resultado.
+  async function resolveSuddenOutcome(owner,ok,q,timedOut=false){
+    const instance=game;
+    if(!game.suddenHistory)game.suddenHistory=[[],[]];
+    game.suddenHistory[owner].push(!!ok);renderSuddenStrip();
+    tone(timedOut?"timeout":ok?"good":"bad");haptic(ok?"good":"bad");
+    showFeedback(timedOut?"timeout":ok?"good":"bad",timedOut?"TIEMPO":ok?"CORRECTO":"INCORRECTO",ok?"":"ERA: "+q.answer.toUpperCase(),ok?620:1150);
     const next=pickReserve();if(next)prefetchTexts([promptForItem(next)]);
-    const result=await hostSpeak(ok?"Correcto.":"Incorrecto.");
+    const cue=timedOut?"Tiempo.":(ok?"Correcto.":"Incorrecto.");
+    const result=await hostSpeak(cue);
     if(game!==instance||game.over||!game.suddenDeath||!readingCanFinish(result))return;
     if(ok)game.suddenScores[owner]++;
     if(owner===1&&game.suddenScores[0]!==game.suddenScores[1]){finishGame();return;}
     if(owner===1)game.suddenRound++;
-    game.active=1-owner;game.suddenQuestion=next;
+    game.active=1-owner;game.suddenQuestion=next;game.suddenTimeMs=SUDDEN_LIMIT_MS;
     if(!game.suddenQuestion){finishGame(true);return;}
     setTurnState(TURN_STATE.SWITCHING);renderSudden();promptSudden();
+  }
+  async function submitSudden(raw,fromRecognition=false){
+    if(!game||game.over||isLocalPaused()||!game.suddenDeath||!isMyOnlineTurn()||(!fromRecognition&&game.turnState!==TURN_STATE.ANSWERING))return;
+    if(!answerTimeAvailable())return;
+    const answer=String(raw||"").trim();if(!answer){if(fromRecognition)handleRecognitionFailure(recognitionContext);return;}
+    const q=game.suddenQuestion,owner=game.active;
+    setTurnState(TURN_STATE.VALIDATING);stopRecognition();els.transcript.textContent='Escuché: "'+answer+'"';
+    await resolveSuddenOutcome(owner,isCorrect(q,answer),q,false);
+  }
+  async function handleSuddenTimeUp(owner,runId){
+    if(!game||game.over||!game.suddenDeath||owner!==game.timerOwner||owner!==game.active||runId!==game.timerRunId)return;
+    pauseTimer();setTurnState(TURN_STATE.VALIDATING);stopRecognition();cancelHostSpeech();
+    game.suddenTimeMs=0;const q=game.suddenQuestion;if(!q)return;
+    await resolveSuddenOutcome(owner,false,q,true);
   }
   function renderResults(){
     const m=game.players[0].correct,f=game.players[1].correct,n1=game.players[0].name,n2=game.players[1].name;
@@ -1604,9 +1870,10 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     else{text="Empate";sub=game.resultReason==="reserve-exhausted"?"No quedan preguntas de reserva.":"Partida empatada.";}
     els.winnerText.textContent=text;els.winnerSub.textContent=sub;
     renderEndDetails(m,f);
-    els.playAgain.textContent=online.enabled?(online.role==="host"?"REVANCHA":"ESPERAR REVANCHA DEL ANFITRIÓN"):"JUGAR DE NUEVO";
+    if(online.enabled)els.playAgain.textContent=online.role==="host"?"REVANCHA":"ESPERAR REVANCHA DEL ANFITRIÓN";
+    else els.playAgain.textContent=`REVANCHA (EMPIEZA ${n2.toUpperCase()})`;
   }
-  // Detalle del final: bien/mal/pasadas, las que fallaron con su respuesta y marcador histórico local.
+  // Detalle del final: bien/mal/pasadas, mini-tira visual de 25 letras, las que fallaron y marcador histórico local.
   const HISTORY_KEY="mamba:history:v1";
   function esc(t){return String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function recordHistory(){
@@ -1630,6 +1897,8 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     pls.forEach((p,i)=>{
       const pend=p.items.filter(x=>x.state==="pending"||x.state==="todo").length;
       const el=$("#finalStats"+(i+1));if(el)el.innerHTML=`<b class="ok">✓ ${p.correct}</b> · <b class="ko">✗ ${p.wrong}</b> · <b class="ps">⏭ ${pend}</b>`;
+      const strip=i===0?els.finalRosco1:els.finalRosco2;
+      if(strip)strip.innerHTML=p.items.map(it=>`<span class="mini-dot ${esc(it.state)}" title="${esc(it.letter)}: ${esc(it.answer)}">${esc(it.letter)}</span>`).join("");
       document.querySelectorAll(".result-box")[i]?.classList.toggle("winner",win===i);
     });
     const list=$("#reviewList");
@@ -1645,22 +1914,92 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     const hl=$("#historyLine"),h=recordHistory();
     if(hl&&h){const {rec}=h;hl.hidden=false;hl.innerHTML=`<span>HISTORIAL</span>${esc(rec.names[0])} ${rec.wins[0]} – ${rec.wins[1]} ${esc(rec.names[1])}${rec.ties?` · ${rec.ties} empate${rec.ties>1?"s":""}`:""}`;}
   }
-  function finishGame(force=false){
-    pauseTimer();stopRecognition();cancelHostSpeech();game.over=true;game.suddenDeath=false;game.suddenQuestion=null;
+  function launchConfetti(count=46){
+    if(!els.confetti||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return;
+    els.confetti.innerHTML="";
+    const colors=["#37d98a","#ff6a3d","#ffc24b","#eef5f3","#38bdf8"];
+    for(let i=0;i<count;i++){
+      const p=document.createElement("i");p.className="confetti-piece";
+      p.style.left=(Math.random()*100).toFixed(1)+"%";
+      p.style.background=colors[i%colors.length];
+      p.style.setProperty("--dx",((Math.random()-.5)*140).toFixed(0)+"px");
+      p.style.setProperty("--dur",(1.7+Math.random()*1.1).toFixed(2)+"s");
+      p.style.animationDelay=(Math.random()*.35).toFixed(2)+"s";
+      els.confetti.appendChild(p);
+    }
+    setTimeout(()=>{if(els.confetti)els.confetti.innerHTML="";},3400);
+  }
+  async function finishGame(force=false){
+    if(!game||game.climaxing)return;
+    const instance=game;
+    clearVisualHold();pauseTimer();stopRecognition();cancelHostSpeech();
+    game.over=true;game.climaxing=true;
+    const wasSudden=game.suddenDeath;
+    game.suddenDeath=false;game.suddenQuestion=null;
     game.resultReason=force?"reserve-exhausted":game.players.some(p=>p.timedOut)?"time":"completed";
-    els.game.hidden=true;els.end.hidden=false;renderResults();scheduleOnlineSync();onlineSyncNow();hostSpeak("Se terminó el rosco. Vamos a los resultados.");
+    scheduleOnlineSync();onlineSyncNow();
+    const m=game.players[0].correct,f=game.players[1].correct;
+    const winSlot=game.suddenScores[0]!==game.suddenScores[1]?(game.suddenScores[0]>game.suddenScores[1]?0:1):m!==f?(m>f?0:1):game.active;
+    const perfect=game.players.some(p=>p.correct>=LETTERS.length);
+    // Clímax de 1.2s sobre el rosco ganador antes de saltar a la pantalla de resultados.
+    if(!els.game.hidden){
+      els.cardMamba.classList.toggle("active",winSlot===0);els.cardFacu.classList.toggle("active",winSlot===1);
+      setHost("jump",true);tone(perfect?"fanfare":"climax");
+      if(perfect)launchConfetti(60);
+      const slotName=winSlot===0?"Mamba":"Facu";
+      const chips=Array.from(document.querySelectorAll(`.letter-chip[data-player="${slotName}"]`));
+      chips.forEach((chip,idx)=>{
+        if(chip.classList.contains("correct")){
+          setTimeout(()=>{chip.classList.add("climax-glow");setTimeout(()=>chip.classList.remove("climax-glow"),420);},idx*32);
+        }
+      });
+      if(!wasSudden)showFeedback("good",perfect?"¡ROSCO PERFECTO!":(m===f?"¡FINAL!":"¡GANADOR!"),perfect?"25 DE 25 ACIERTOS":game.players[winSlot].name.toUpperCase(),1150);
+      hostSpeak("Se terminó el rosco. Vamos a los resultados.");
+      await new Promise(r=>setTimeout(r,1200));
+      if(game!==instance)return;
+    }else{
+      hostSpeak("Se terminó el rosco. Vamos a los resultados.");
+    }
+    game.climaxing=false;hideFeedback();
+    els.game.hidden=true;els.end.hidden=false;renderResults();
   }
 
 
-  function tone(type){
+  function haptic(kind){
+    if(!fxOn||!navigator.vibrate)return;
+    try{
+      if(kind==="good")navigator.vibrate(14);
+      else if(kind==="bad")navigator.vibrate([32,28,48]);
+      else if(kind==="pass")navigator.vibrate(10);
+    }catch(_){}
+  }
+  function tone(type,meta=1){
     if(!fxOn)return;
     try{
       const ctx=getFxCtx();if(!ctx)return;
       if(ctx.state==="suspended")ctx.resume();
-      const notes=type==="good"?[[659,0,.05],[988,.052,.10],[1318,.13,.08]]:type==="bad"?[[233,0,.075],[165,.082,.14]]:type==="timeout"?[[784,0,.06],[784,.10,.06],[523,.21,.15]]:[[520,0,.045],[390,.055,.065]];
+      if(type==="tick"){
+        const osc=ctx.createOscillator(),gain=ctx.createGain();
+        osc.type="sine";osc.frequency.value=meta<=3?880:660;
+        osc.connect(gain);gain.connect(ctx.destination);
+        const start=ctx.currentTime;
+        gain.gain.setValueAtTime(.0001,start);
+        gain.gain.exponentialRampToValueAtTime(meta<=3?.032:.018,start+.005);
+        gain.gain.exponentialRampToValueAtTime(.0001,start+.045);
+        osc.start(start);osc.stop(start+.055);
+        return;
+      }
+      const semitones=type==="good"?Math.min(4,Math.max(0,(Number(meta)||1)-1)):0;
+      const mul=Math.pow(2,semitones/12);
+      const notes=type==="good"?[[659*mul,0,.05],[988*mul,.052,.10],[1318*mul,.13,.09]]
+        :type==="fanfare"?[[523,0,.09],[659,.09,.09],[784,.18,.11],[1046,.30,.28]]
+        :type==="climax"?[[587,0,.08],[880,.08,.12],[1175,.19,.18]]
+        :type==="bad"?[[233,0,.075],[165,.082,.14]]
+        :type==="timeout"?[[784,0,.06],[784,.10,.06],[523,.21,.15]]
+        :[[520,0,.045],[390,.055,.065]];
       notes.forEach(([frequency,offset,duration])=>{
         const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type==="bad"?"triangle":"sine";osc.frequency.value=frequency;osc.connect(gain);gain.connect(ctx.destination);
-        const start=ctx.currentTime+offset;gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(type==="good"?.105:.08,start+.008);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.start(start);osc.stop(start+duration+.02);
+        const start=ctx.currentTime+offset;gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(type==="good"||type==="fanfare"||type==="climax"?.105:.08,start+.008);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.start(start);osc.stop(start+duration+.02);
       });
     }catch(e){}
   }
@@ -1670,7 +2009,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     if(!els.resultFlash)return;feedbackSeq++;clearTimeout(showFeedback.t);els.resultFlash.classList.remove("show");
   }
   function showFeedback(type,title,answer="",duration=650){
-    setHost({good:"jump",bad:"fail",pass:"look",timeout:"fail"}[type]||"idle");
+    setHost({good:"jump",bad:"fail",pass:"look",timeout:"fail"}[type]||"idle",true);
     if(!els.resultFlash)return;clearTimeout(showFeedback.t);const seq=++feedbackSeq;
     els.resultFlash.className="result-flash "+type;els.resultFlashTitle.textContent=title;els.resultFlashAnswer.textContent=answer;
     requestAnimationFrame(()=>{if(seq===feedbackSeq)els.resultFlash.classList.add("show");});
@@ -1697,18 +2036,33 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
   async function handleRecognitionFailure(ctx){
     if(!game||game.over||!ctx||ctx.aborted||ctx.owner!==game.active||ctx.turnToken!==game.turnToken)return;
     // No replay loop: engine has ended, remain in ANSWERING and let the player retry explicitly.
-    setTurnState(TURN_STATE.ANSWERING);startTimer(ctx.owner);els.transcript.textContent="No te entendí. Tocá RESPONDER o escribí.";
+    setTurnState(TURN_STATE.ANSWERING);
+    if(game.suddenDeath)startSuddenTimer(ctx.owner);else startTimer(ctx.owner);
+    els.transcript.textContent="No te entendí. Tocá RESPONDER o escribí.";
+  }
+  function cancelListeningByUser(){
+    if(!listening&&!recognitionEngineActive)return false;
+    stopRecognition();
+    els.mic.classList.remove("is-listening");els.mic.textContent="RESPONDER";els.transcript.classList.remove("is-interim");
+    if(game&&!game.over&&game.turnState===TURN_STATE.VALIDATING)setTurnState(TURN_STATE.ANSWERING);
+    if(game&&!game.over&&game.turnState===TURN_STATE.ANSWERING){
+      if(game.suddenDeath)startSuddenTimer(game.active);else startTimer(game.active);
+      els.transcript.textContent="Escucha cancelada. Tocá RESPONDER o escribí.";
+    }
+    return true;
   }
   function startRecognition(){
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(isLocalPaused()||!SR||recognitionEngineActive||listening||!game||game.over||game.turnState!==TURN_STATE.ANSWERING||!isMyOnlineTurn())return;
     const item=game.suddenDeath?game.suddenQuestion:currentItem();if(!item)return;
+    // Si estaba sonando una repetición en vivo sobre el turno, cortarla antes de abrir el micrófono.
+    if(host.speaking)cancelHostSpeech();
     const instance=game,ctx={owner:game.active,itemIndex:item.index,sudden:!!game.suddenDeath,turnToken:game.turnToken,handled:false,aborted:false,speechEnded:false,lastInterim:""};
     const rec=new SR();recognition=rec;recognitionContext=ctx;recognitionEngineActive=true;recognitionStopping=false;
     const current=()=>recognition===rec&&recognitionContext===ctx;
     const valid=()=>current()&&!ctx.aborted&&!ctx.handled&&game===instance&&!game.over&&!isLocalPaused()&&game.active===ctx.owner&&!!game.suddenDeath===ctx.sudden&&game.turnToken===ctx.turnToken&&[TURN_STATE.ANSWERING,TURN_STATE.VALIDATING].includes(game.turnState);
     rec.lang="es-AR";rec.interimResults=true;rec.maxAlternatives=5;rec.continuous=false;
-    rec.onstart=()=>{if(!current())return;if(ctx.aborted){try{rec.abort();}catch(_){}return;}listening=true;els.transcript.textContent="● Escuchando…";els.mic.textContent="ESCUCHANDO";};
+    rec.onstart=()=>{if(!current())return;if(ctx.aborted){try{rec.abort();}catch(_){}return;}listening=true;els.mic.classList.add("is-listening");els.transcript.textContent="● Escuchando… (tocá para cancelar)";els.mic.textContent="● ESCUCHANDO";};
     // Evaluar al terminar de hablar: aceptar el final al instante o el
     // último parcial tras una gracia breve, sin reiniciar los relojes.
     const VOICE_FINAL_GRACE_MS=220,VOICE_EMPTY_RESULT_LIMIT_MS=1500,VOICE_STABLE_MS=950;
@@ -1718,7 +2072,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
       if(game.suddenDeath)submitSudden(text,true);
       else submitAnswer(text,true);
     };
-    const recognizedCommand=text=>isCorrect(item,text)||["pasapalabra","pasa palabra"].includes(normalize(text));
+    const recognizedCommand=text=>isCorrect(item,text)||(!game.suddenDeath&&["pasapalabra","pasa palabra"].includes(normalize(text)));
     rec.onspeechend=()=>{
       if(!valid())return;
       ctx.speechEnded=true;
@@ -1731,7 +2085,8 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
         if(!valid())return;
         if(ctx.lastInterim)commitVoice(ctx.lastInterim);
         else{
-          stopRecognition();setTurnState(TURN_STATE.ANSWERING);startTimer(ctx.owner);
+          stopRecognition();setTurnState(TURN_STATE.ANSWERING);
+          if(game.suddenDeath)startSuddenTimer(ctx.owner);else startTimer(ctx.owner);
           els.transcript.textContent="No llegó el resultado del dictado. Respondé por texto o voz.";
         }
       },ctx.lastInterim?VOICE_FINAL_GRACE_MS:VOICE_EMPTY_RESULT_LIMIT_MS);
@@ -1754,7 +2109,8 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
       ctx.handled=true;
       if(e?.error==="not-allowed"||e?.error==="service-not-allowed")els.transcript.textContent="Micrófono sin permiso. Usá texto o dictado del teclado.";
       else els.transcript.textContent="No te entendí. Tocá RESPONDER o escribí.";
-      setTurnState(TURN_STATE.ANSWERING);startTimer(ctx.owner);
+      setTurnState(TURN_STATE.ANSWERING);
+      if(game.suddenDeath)startSuddenTimer(ctx.owner);else startTimer(ctx.owner);
       // onerror is not proof of closure; only onend releases the engine.
     };
     rec.onresult=e=>{
@@ -1767,7 +2123,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
           const t=group[j].transcript.trim();if(t)(group.isFinal?finals:interims).push(t);
         }
       }
-      const best=list=>list.find(r=>isCorrect(q,r)||["pasapalabra","pasa palabra"].includes(normalize(r)))||list[0];
+      const best=list=>list.find(r=>isCorrect(q,r)||(!game.suddenDeath&&["pasapalabra","pasa palabra"].includes(normalize(r))))||list[0];
       if(finals.length){commitVoice(best(finals));return;}
       if(interims.length){
         ctx.lastInterim=best(interims);
@@ -1775,12 +2131,13 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
         // no hace falta esperar a que el motor detecte el silencio.
         if(recognizedCommand(ctx.lastInterim))commitVoice(ctx.lastInterim);
         else{
-          els.transcript.textContent='Escuchando: "'+ctx.lastInterim+'"';
+          els.transcript.classList.add("is-interim");
+          els.transcript.textContent='🗣 "'+ctx.lastInterim+'"';
           // Sin cambios en el parcial durante un rato = terminó de hablar (Safari tarda en avisarlo).
           clearTimeout(ctx.finalTimer);
           ctx.finalTimer=setTimeout(()=>{if(valid()&&ctx.lastInterim)commitVoice(ctx.lastInterim);},ctx.speechEnded?VOICE_FINAL_GRACE_MS:VOICE_STABLE_MS);
         }
-      }else els.transcript.textContent="Escuchando…";
+      }else els.transcript.textContent="● Escuchando…";
     };
     try{rec.start();}catch(e){
       ctx.aborted=true;recognitionContext=null;markRecognitionEngineIdle();els.mic.textContent="RESPONDER";
@@ -1788,7 +2145,57 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     }
   }
 
-  function newGame(n1,n2,seconds){return {matchId:crypto.randomUUID(),players:[makePlayer("Mamba",n1,seconds),makePlayer("Facu",n2,seconds)],active:0,suddenDeath:false,suddenQuestion:null,suddenRound:0,suddenScores:[0,0],reserveUsed:new Set(),over:false,turnState:TURN_STATE.SWITCHING,turnToken:0,timerId:null,timerStartedAt:null,timerOwner:null,timerRunId:0};}
+  // Repetición en vivo al tocar el globo de la letra: el reloj sigue corriendo (como en TV).
+  async function repeatDefinitionWhileTicking(){
+    if(!game||game.over||isLocalPaused()||!speechOn||!isMyOnlineTurn()||game.turnState!==TURN_STATE.ANSWERING)return;
+    const item=game.suddenDeath?game.suddenQuestion:currentItem();if(!item)return;
+    if(listening||recognitionEngineActive)stopRecognition();
+    const activeBubble=(game.active===0?els.centerMamba:els.centerFacu)?.parentElement;
+    activeBubble?.classList.add("replaying");
+    const instance=game,token=game.turnToken,owner=game.active;
+    els.transcript.textContent="🔊 Repitiendo definición… (el reloj sigue)";
+    setHost("explain",true);
+    await hostSpeak(promptForItem(item));
+    activeBubble?.classList.remove("replaying");
+    if(game===instance&&!game.over&&game.turnToken===token&&game.active===owner&&game.turnState===TURN_STATE.ANSWERING){
+      setHost(ambientHostMode(),true);
+      els.transcript.textContent="Tocá RESPONDER para hablar, o escribí.";
+    }
+  }
+
+  function loadPrefs(){
+    try{
+      const p=JSON.parse(localStorage.getItem(PREFS_KEY)||"null");if(!p)return;
+      if(typeof p.name1==="string"&&p.name1.trim())els.name1.value=p.name1.slice(0,18);
+      if(typeof p.name2==="string"&&p.name2.trim())els.name2.value=p.name2.slice(0,18);
+      if(typeof p.onlineName==="string"&&p.onlineName.trim())els.onlineName.value=p.onlineName.slice(0,18);
+      if(p.seconds&&["120","150","180","200"].includes(String(p.seconds)))els.timerSelect.value=String(p.seconds);
+      if(typeof p.spicy==="boolean")spicyMode=p.spicy;
+      if(typeof p.fx==="boolean")fxOn=p.fx;
+    }catch(_){}
+    syncOptionButtons();
+  }
+  function savePrefs(){
+    try{
+      localStorage.setItem(PREFS_KEY,JSON.stringify({
+        name1:(els.name1.value||"").trim().slice(0,18),
+        name2:(els.name2.value||"").trim().slice(0,18),
+        onlineName:(els.onlineName.value||"").trim().slice(0,18),
+        seconds:els.timerSelect.value,
+        spicy:spicyMode,
+        fx:fxOn
+      }));
+    }catch(_){}
+  }
+  function syncOptionButtons(){
+    if(els.spicy){els.spicy.textContent=spicyMode?"🌶 Conductor: Picante":"🎙 Conductor: Clásico";els.spicy.setAttribute("aria-pressed",String(spicyMode));}
+    if(els.fx){els.fx.textContent=fxOn?"🎵 FX ON":"🎵 FX OFF";els.fx.setAttribute("aria-pressed",String(fxOn));}
+  }
+  function swapLobbyNames(){
+    const a=els.name1.value;els.name1.value=els.name2.value;els.name2.value=a;savePrefs();
+  }
+
+  function newGame(n1,n2,seconds){return {matchId:crypto.randomUUID(),players:[makePlayer("Mamba",n1,seconds),makePlayer("Facu",n2,seconds)],active:0,suddenDeath:false,suddenQuestion:null,suddenRound:0,suddenScores:[0,0],suddenHistory:[[],[]],suddenTimeMs:SUDDEN_LIMIT_MS,reserveUsed:new Set(),over:false,turnState:TURN_STATE.SWITCHING,turnToken:0,timerId:null,timerStartedAt:null,timerOwner:null,timerRunId:0};}
   function getDisplayNames(players){
     const base=(players||[]).map((p,i)=>((p&&p.name)||`Jugador ${i+1}`).trim()||`Jugador ${i+1}`);
     if(base.length<2)return [base[0]||"Jugador 1",base[1]||"Jugador 2"];
@@ -1806,21 +2213,25 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     if(online.role!=="host"){toast("El anfitrión inicia la revancha.");return;}
     if(online.inFlight){toast("Esperando confirmación del resultado.");return;}
     const [n1,n2]=game.players.map(p=>p.name),seconds=parseInt(els.timerSelect.value,10)||150;
-    stopRecognition();cancelHostSpeech();resetQuestionDraw();game=newGame(n1,n2,seconds);rememberQuestionDraw();online.lastPromptKey=null;online.lastTurnStartSnapshot=null;online.authority=true;online.syncError=false;
-    showGameNames();els.lobby.hidden=true;els.end.hidden=true;els.game.hidden=false;renderRoscos();syncUI();await onlineSyncNow();const started=game;await playMatchIntro("online",started);if(game===started)turnPrompt();
+    const nextStarter=1-(Number(game.starter)||0);
+    stopRecognition();cancelHostSpeech();resetQuestionDraw();game=newGame(n1,n2,seconds);game.active=nextStarter;game.starter=nextStarter;rememberQuestionDraw();online.lastPromptKey=null;online.lastTurnStartSnapshot=null;online.authority=online.slot===nextStarter;online.syncError=false;
+    showGameNames();els.lobby.hidden=true;els.end.hidden=true;els.game.hidden=false;renderRoscos();syncUI();
+    online.authority=true;scheduleOnlineSync();await onlineSyncNow();online.authority=online.slot===nextStarter;
+    const started=game;await playMatchIntro("online",started);if(game===started&&isMyOnlineTurn())turnPrompt();
   }
 
   let resetSequence=0;
-  async function resetGame(withCountdown=false){
+  async function resetGame(withCountdown=false,swapStarter=false){
     await audioMapsReady;
     const reset=++resetSequence;
-    clearOnlineSession();
+    clearVisualHold();clearOnlineSession();
     if(online.channel&&sb){try{await sb.removeChannel(online.channel);}catch(e){}}
     if(reset!==resetSequence)return;
     online.session++;clearTimeout(online.pollTimer);clearTimeout(online.syncTimer);clearInterval(online.remoteTick);online.ownOps.clear();online.confirmedOps.clear();online.lastPromptKey=null;online.lastTurnStartSnapshot=null;
     Object.assign(online,{authority:false,dirty:false,pending:null,inFlight:false,syncError:false,enabled:false,role:null,slot:null,code:null,token:null,version:0,channel:null,applying:false,remoteTimerEndsAt:null});
     stopRecognition();pauseTimer();cancelHostSpeech();await unlockAudio();host.fishUnavailable=false;
     if(reset!==resetSequence)return;
+    if(swapStarter)swapLobbyNames();else savePrefs();
     const n1=(els.name1.value||"").trim()||"Jugador 1",n2=(els.name2.value||"").trim()||"Jugador 2",seconds=parseInt(els.timerSelect.value,10)||150;
     resetQuestionDraw();
     game=newGame(n1,n2,seconds);
@@ -1850,12 +2261,19 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     await primeAV();
     els.start.textContent="✓ LISTO";
     els.start.disabled=false;
-    await resetGame(true);
+    await resetGame(true,false);
   });
-  els.playAgain.addEventListener("click",()=>{if(online.enabled){onlineRematch();}else resetGame();});
-  els.createOnline.addEventListener("click",async()=>{els.onlinePanel.hidden=false;els.joinRow.hidden=true;await primeAV();createOnlineRoom();});
+  els.playAgain.addEventListener("click",()=>{if(online.enabled){onlineRematch();}else resetGame(false,true);});
+  if(els.swapNames)els.swapNames.addEventListener("click",swapLobbyNames);
+  [els.name1,els.name2,els.onlineName].forEach(inp=>{
+    if(!inp)return;
+    inp.addEventListener("focus",()=>{try{inp.select();}catch(_){}});
+    inp.addEventListener("change",savePrefs);
+  });
+  els.timerSelect.addEventListener("change",savePrefs);
+  els.createOnline.addEventListener("click",async()=>{savePrefs();els.onlinePanel.hidden=false;els.joinRow.hidden=true;await primeAV();createOnlineRoom();});
   els.showJoin.addEventListener("click",()=>{els.onlinePanel.hidden=false;els.joinRow.hidden=false;els.roomInfo.hidden=true;onlineMsg("Ingresá el código que te pasó el otro jugador.");});
-  els.joinOnline.addEventListener("click",async()=>{await primeAV();joinOnlineRoom();});
+  els.joinOnline.addEventListener("click",async()=>{savePrefs();await primeAV();joinOnlineRoom();});
   function roomInviteUrl(code=online.code){
     if(!/^[A-Z0-9]{6}$/.test(code||""))return "";
     const url=new URL(location.href);url.search="";url.hash="";url.searchParams.set("sala",code);return url.href;
@@ -1874,12 +2292,18 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     await copyInvitation(url,"Enlace");
   });
   els.roomCodeInput.addEventListener("input",()=>{els.roomCodeInput.value=els.roomCodeInput.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);});
-  els.restart.addEventListener("click",()=>{if(online.enabled){toast("En online, salí y creá una sala nueva.");return;}if(confirm("¿Reiniciar la partida?"))resetGame();});
+  els.restart.addEventListener("click",()=>{if(online.enabled){toast("En online, salí y creá una sala nueva.");return;}if(confirm("¿Reiniciar la partida?"))resetGame(false,false);});
   document.querySelector("#pauseGame").addEventListener("click",toggleGamePause);
   els.pass.addEventListener("click",()=>doPass());
   if(els.railPass)els.railPass.addEventListener("click",()=>{if(!els.pass.disabled)els.pass.click();});
   if(els.railRepeat)els.railRepeat.addEventListener("click",()=>{if(!els.repeat.disabled)els.repeat.click();});
+  [els.centerMamba,els.centerFacu].forEach(el=>{
+    const bubble=el?.parentElement;if(!bubble)return;
+    bubble.addEventListener("click",()=>repeatDefinitionWhileTicking());
+    bubble.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();repeatDefinitionWhileTicking();}});
+  });
   els.mic.addEventListener("click",()=>{
+    if(listening||recognitionEngineActive){cancelListeningByUser();return;}
     if(!game||game.over||isLocalPaused()||!isMyOnlineTurn()||game.turnState!==TURN_STATE.ANSWERING)return;
     if(window.SpeechRecognition||window.webkitSpeechRecognition)startRecognition();else els.text.focus();
   });
@@ -1897,21 +2321,38 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     const idle=await waitForRecognitionIdle();if(!valid())return;
     let result=null;
     els.question.classList.remove("clue-wait");
-    if(idle){result=await hostSpeak(promptForItem(item));if(!valid()||!readingCanFinish(result))return;}
+    if(idle){result=await hostSpeak(promptForItem(item),{onStart:()=>setHost("explain",true)});if(!valid()||!readingCanFinish(result))return;}
     else els.transcript.textContent="Micrófono pendiente de cierre. Respondé por texto.";
     const stillCurrent=currentItem();if(!stillCurrent||stillCurrent.index!==itemIndex)return;
     setTurnState(TURN_STATE.ANSWERING);startTimer(owner);
   });
 
   els.sound.addEventListener("click",()=>{
-    speechOn=!speechOn;els.sound.textContent=speechOn?"Voz ON":"Voz OFF";els.sound.setAttribute("aria-pressed",speechOn);
+    speechOn=!speechOn;els.sound.textContent=speechOn?"Voz ON":"Voz OFF";els.sound.setAttribute("aria-pressed",speechOn);updateRepeatBubbles();
     if(!speechOn&&game&&!game.over&&isMyOnlineTurn()&&game.turnState===TURN_STATE.READING){
       cancelHostSpeech();game.turnToken++;stopRecognition();
       const instance=game,token=game.turnToken;
-      waitForRecognitionIdle().then(idle=>{if(game!==instance||game.over||token!==game.turnToken)return;setTurnState(TURN_STATE.ANSWERING);if(game.suddenDeath)updateSuddenControls();else{startTimer(game.active);}});
+      waitForRecognitionIdle().then(idle=>{if(game!==instance||game.over||token!==game.turnToken)return;setTurnState(TURN_STATE.ANSWERING);if(game.suddenDeath){updateSuddenControls();startSuddenTimer(game.active);}else{startTimer(game.active);}});
     }
   });
-  els.fx.addEventListener("click",()=>{fxOn=!fxOn;els.fx.textContent=fxOn?"🎵 FX ON":"🎵 FX OFF";els.fx.setAttribute("aria-pressed",fxOn);});
+  if(els.spicy)els.spicy.addEventListener("click",()=>{spicyMode=!spicyMode;syncOptionButtons();savePrefs();toast(spicyMode?"Conductor Picante activado":"Conductor Clásico activado");});
+  els.fx.addEventListener("click",()=>{fxOn=!fxOn;syncOptionButtons();savePrefs();});
+
+  // Modo compacto automático cuando se abre el teclado virtual en Safari iOS / móviles.
+  function syncKeyboardCompact(){
+    const activeText=document.activeElement===els.text;
+    const vv=window.visualViewport;
+    const shrunk=vv?(vv.height<window.innerHeight*.78):(window.innerHeight<500);
+    const open=!!(game&&!game.over&&activeText&&(shrunk||window.innerWidth<=760&&window.innerHeight<=740));
+    if(document.body.classList.contains("kb-open")!==open){
+      document.body.classList.toggle("kb-open",open);
+      requestAnimationFrame(fitMobileRing);
+    }
+  }
+  els.text.addEventListener("focus",()=>setTimeout(syncKeyboardCompact,80));
+  els.text.addEventListener("blur",()=>{document.body.classList.remove("kb-open");requestAnimationFrame(fitMobileRing);});
+  if(window.visualViewport){window.visualViewport.addEventListener("resize",syncKeyboardCompact);}
+
   // Avisos benignos del navegador (ResizeObserver) no son errores del juego: no mostrarlos.
   window.addEventListener("error",e=>{const m=String(e.message||"");if(/ResizeObserver/i.test(m))return;if(els.transcript)els.transcript.textContent="Error: "+(m||"desconocido");});
   let questionLayoutKey="";
@@ -1930,7 +2371,8 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
       const reservedQuestionHeight=window.innerWidth<=760?Math.min(height,86):height;
       els.question.style.minHeight=Math.ceil(reservedQuestionHeight)+"px";
     }
-    const card=game.active===0?els.cardMamba:els.cardFacu;
+    const visibleSlot=visualHoldOwner!==null?visualHoldOwner:game.active;
+    const card=visibleSlot===0?els.cardMamba:els.cardFacu;
     const verticalInset=window.innerWidth<=760?16:24;
     const board=els.game.querySelector(".boards"),metrics=board.querySelector(".stage-metrics");
     const head=card.querySelector(".player-head"),height=board.clientHeight-(metrics?.offsetHeight||0)-(head?.offsetHeight||0)-verticalInset;
@@ -1945,6 +2387,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
   window.addEventListener("resize",fitMobileRing);
   if(location.protocol==="file:"){document.querySelector(".start-av-hint").textContent="Para escuchar los audios, abrí la versión online o serví la carpeta completa mediante HTTP.";}
   $("#resumeOnlineBtn").addEventListener("click",restoreOnlineSession);refreshSessionRecovery();
+  loadPrefs();
   const inviteCode=document.body.dataset.inviteCode||new URLSearchParams(location.search).get("sala")||"";
   if(/^[A-Z0-9]{6}$/.test(inviteCode)){els.showJoin.click();els.roomCodeInput.value=inviteCode;els.onlinePanel.scrollIntoView({block:"nearest"});onlineMsg("Código cargado. Revisá tu nombre y tocá ENTRAR.");}
   setupMusic();setupRecognition();setVoiceStatus("fish","Voz Fish incluida en esta versión. No necesitás configurar ninguna clave.");
