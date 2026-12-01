@@ -430,8 +430,20 @@ function setupMusic(){const button=document.querySelector('#musicBtn');button.ad
     joinRow:$("#joinRow"),roomCodeInput:$("#roomCodeInput"),joinOnline:$("#joinOnlineBtn"),roomInfo:$("#roomInfo"),
     roomCode:$("#roomCode"),roomStatus:$("#roomStatus"),onlineError:$("#onlineError"),onlineLive:$("#onlineLive"),
     spicy:$("#spicyBtn"),swapNames:$("#swapNamesBtn"),suddenStrip:$("#suddenStrip"),matchPoint:$("#matchPointBanner"),
-    streak1:$("#streak1"),streak2:$("#streak2"),finalRosco1:$("#finalRosco1"),finalRosco2:$("#finalRosco2"),confetti:$("#confettiLayer")
+    streak1:$("#streak1"),streak2:$("#streak2"),finalRosco1:$("#finalRosco1"),finalRosco2:$("#finalRosco2"),confetti:$("#confettiLayer"),
+    dailyCard:$("#dailyCard"),dailyDateBadge:$("#dailyDateBadge"),dailyStatusText:$("#dailyStatusText"),dailyStreakBadge:$("#dailyStreakBadge"),
+    dailyStartBtn:$("#dailyStartBtn"),dailyShareBtn:$("#dailyShareBtn"),dailyReviewBtn:$("#dailyReviewBtn"),
+    tabLocal:$("#tabLocal"),tabOnline:$("#tabOnline"),tabSolo:$("#tabSolo"),
+    localFormatGroup:$("#localFormatGroup"),localTimerWrap:$("#localTimerWrap"),localLifelinesToggle:$("#localLifelinesToggle"),
+    onlineFormatGroup:$("#onlineFormatGroup"),onlineTimerWrap:$("#onlineTimerWrap"),onlineTimerSelect:$("#onlineTimerSelect"),onlineLifelinesToggle:$("#onlineLifelinesToggle"),
+    soloName:$("#soloName"),soloFormatGroup:$("#soloFormatGroup"),soloTimerWrap:$("#soloTimerWrap"),soloTimerSelect:$("#soloTimerSelect"),soloLifelinesToggle:$("#soloLifelinesToggle"),
+    soloRecordLine:$("#soloRecordLine"),soloStartBtn:$("#soloStartBtn"),
+    backToLobbyMenuBtn:$("#backToLobbyMenuBtn"),rivalStripWrap:$("#rivalStripWrap"),rivalStripLabel:$("#rivalStripLabel"),rivalStripDots:$("#rivalStripDots"),
+    hintLine:$("#hintLine"),lifelineBar:$("#lifelineBar"),hintBtn:$("#hintBtn"),hintCount:$("#hintCount"),swapBtn:$("#swapBtn"),swapCount:$("#swapCount"),
+    endBadge:$("#endBadge"),medalsRow:$("#medalsRow"),shareResultBtn:$("#shareResultBtn"),backToLobbyBtn:$("#backToLobbyBtn")
   };
+  const Modes=window.MambaModes;
+  const lobbyConfig={tab:"local",localFormat:"classic",localLifelines:true,onlineFormat:"classic",onlineLifelines:true,soloFormat:"classic",soloLifelines:true};
 
 
   const TURN_STATE={READING:"READING",ANSWERING:"ANSWERING",VALIDATING:"VALIDATING",SWITCHING:"SWITCHING"};
@@ -1088,20 +1100,37 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     const button=document.querySelector("#pauseGame");
     button.hidden=!game||game.over||online.enabled;
     button.disabled=!!game?.countingDown;
-    button.textContent=isLocalPaused()?"▶ REANUDAR":"Ⅱ PAUSA";
+    button.textContent=isLocalPaused()?"▶ REANUDAR":"Ⅱ";
+    button.setAttribute("aria-label",isLocalPaused()?"Reanudar partida":"Pausar partida");
     button.setAttribute("aria-pressed",String(isLocalPaused()));
+    if(els.restart)els.restart.hidden=!game||game.over||game.mode==="daily";
   }
   function toggleGamePause(){
     if(!game||game.over||online.enabled||game.countingDown)return;
     game.paused=!game.paused;
+    els.game.classList.toggle("is-paused",game.paused);
     if(game.paused){
       pauseTimer();
       // Abandon unfinished dictation only; an accepted sudden-death answer is
       // still being processed asynchronously and must not be accepted twice.
       if(game.turnState===TURN_STATE.VALIDATING&&recognitionContext&&!recognitionContext.handled)setTurnState(TURN_STATE.ANSWERING);
-      stopRecognition();host.pausePlayback?.();setHost("idle",true);els.transcript.textContent="Partida en pausa.";
+      stopRecognition();host.pausePlayback?.();setHost("idle",true);
+      els.question.textContent="Partida en pausa.";
+      els.question.classList.remove("clue-wait");
+      if(els.hintLine)els.hintLine.hidden=true;
+      els.transcript.textContent="Partida en pausa.";
     }
     else{
+      const activeClueItem=game.suddenDeath?game.suddenQuestion:currentItem();
+      if(activeClueItem){
+        els.question.textContent=activeClueItem.clue||"";
+        if(!game.suddenDeath&&activeClueItem.hintShown&&els.hintLine&&Modes){
+          const hm=Modes.formatHintMask(activeClueItem.answer);
+          els.hintLine.textContent=`${hm.masked} · ${hm.letterCount} letras`;
+          els.hintLine.hidden=false;
+        }
+      }
+      if(game.turnState===TURN_STATE.SWITCHING||game.turnState===TURN_STATE.READING)els.question.classList.add("clue-wait");
       host.resumePlayback?.();
       if(game.turnState===TURN_STATE.SWITCHING){if(game.suddenDeath)promptSudden();else turnPrompt();}
       if(game.turnState===TURN_STATE.ANSWERING){if(game.suddenDeath)startSuddenTimer(game.active);else startTimer(game.active);setHost(ambientHostMode(),true);}
@@ -1986,17 +2015,155 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     }
   }
 
+  function selectLobbyTab(tab){
+    const valid=["local","online","solo"].includes(tab)?tab:"local";
+    lobbyConfig.tab=valid;
+    document.querySelectorAll(".mode-tab").forEach(btn=>{
+      btn.setAttribute("aria-selected",String(btn.dataset.modeTab===valid));
+    });
+    if(els.tabLocal)els.tabLocal.hidden=valid!=="local";
+    if(els.tabOnline)els.tabOnline.hidden=valid!=="online";
+    if(els.tabSolo)els.tabSolo.hidden=valid!=="solo";
+    refreshLobbyCards();
+  }
+  function syncFormatGroup(groupEl,timerWrapEl,formatValue){
+    const fmt=formatValue==="blitz"?"blitz":"classic";
+    if(groupEl){
+      groupEl.querySelectorAll(".format-opt").forEach(btn=>{
+        btn.setAttribute("aria-pressed",String(btn.dataset.format===fmt));
+      });
+    }
+    if(timerWrapEl)timerWrapEl.hidden=fmt==="blitz";
+  }
+  function syncSwitch(btn,checked){
+    if(btn)btn.setAttribute("aria-checked",String(Boolean(checked)));
+  }
+  function getLobbySettings(tab){
+    const t=tab||lobbyConfig.tab||"local";
+    if(t==="online"){
+      const format=lobbyConfig.onlineFormat==="blitz"?"blitz":"classic";
+      const seconds=format==="blitz"?60:(parseInt(els.onlineTimerSelect?.value,10)||150);
+      return {format,seconds,lifelines:Boolean(lobbyConfig.onlineLifelines)};
+    }
+    if(t==="solo"){
+      const format=lobbyConfig.soloFormat==="blitz"?"blitz":"classic";
+      const seconds=format==="blitz"?60:(parseInt(els.soloTimerSelect?.value,10)||150);
+      return {format,seconds,lifelines:Boolean(lobbyConfig.soloLifelines)};
+    }
+    const format=lobbyConfig.localFormat==="blitz"?"blitz":"classic";
+    const seconds=format==="blitz"?60:(parseInt(els.timerSelect?.value,10)||150);
+    return {format,seconds,lifelines:Boolean(lobbyConfig.localLifelines)};
+  }
+  function formatDateBadge(dateKey){
+    const months=["ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"];
+    const parts=String(dateKey||"").split("-");
+    if(parts.length!==3)return "HOY";
+    const day=parseInt(parts[2],10),mon=parseInt(parts[1],10)-1;
+    return `${day} ${months[mon]||""}`.trim();
+  }
+  function formatMmSsLocal(ms){
+    const s=Math.max(0,Math.round((Number(ms)||0)/1000));
+    return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+  }
+  async function shareResultText(text){
+    if(!text)return;
+    if(navigator.share){
+      try{await navigator.share({title:"Mambapalabra",text});return;}
+      catch(err){if(err&&err.name==="AbortError")return;}
+    }
+    try{
+      await navigator.clipboard.writeText(text);
+      toast("Resultado copiado para WhatsApp");
+    }catch(_){
+      toast("No se pudo copiar automáticamente");
+    }
+  }
+  function refreshLobbyCards(){
+    if(!Modes)return;
+    const todayKey=Modes.localDateKey();
+    const daily=Modes.getDailyState(localStorage,todayKey);
+    if(els.dailyDateBadge)els.dailyDateBadge.textContent=formatDateBadge(todayKey);
+    if(els.dailyStreakBadge){
+      els.dailyStreakBadge.hidden=!(daily.currentStreak>0);
+      if(daily.currentStreak>0){
+        els.dailyStreakBadge.textContent=`🔥 ${daily.currentStreak} ${daily.currentStreak===1?"día":"días"}`;
+      }
+    }
+    if(daily.todayEntry){
+      const total=daily.todayEntry.states?.length||25;
+      if(els.dailyStatusText)els.dailyStatusText.textContent=`Completado hoy: ${daily.todayEntry.correct}/${total} en ${formatMmSsLocal(daily.todayEntry.timeUsedMs)} · Volvé mañana por otro rosco.`;
+      if(els.dailyStartBtn)els.dailyStartBtn.hidden=true;
+      if(els.dailyShareBtn)els.dailyShareBtn.hidden=false;
+      if(els.dailyReviewBtn)els.dailyReviewBtn.hidden=false;
+    }else{
+      if(els.dailyStatusText)els.dailyStatusText.textContent="Mismo rosco de 25 letras para todos · 150 s · Sin comodines.";
+      if(els.dailyStartBtn)els.dailyStartBtn.hidden=false;
+      if(els.dailyShareBtn)els.dailyShareBtn.hidden=true;
+      if(els.dailyReviewBtn)els.dailyReviewBtn.hidden=true;
+    }
+    if(els.soloRecordLine){
+      const fmt=lobbyConfig.soloFormat==="blitz"?"blitz":"classic";
+      const best=Modes.getSoloBest(localStorage,fmt);
+      if(best){
+        els.soloRecordLine.textContent=`🏆 Mejor marca (${fmt==="blitz"?"Relámpago":"Clásico"}): ${best.correct}/${best.total} · ${formatMmSsLocal(best.timeUsedMs)}`;
+      }else{
+        els.soloRecordLine.textContent="Todavía sin récord en este formato";
+      }
+    }
+  }
+  async function returnToLobby(confirmIfActive=false){
+    const menu=document.querySelector(".options-menu-wrap");if(menu)menu.open=false;
+    if(confirmIfActive&&game&&!game.over){
+      const msg=game.mode==="daily"
+        ?"¿Salir del Desafío del Día? Este intento no se guardará."
+        :"¿Salir de la partida actual y volver al lobby?";
+      if(!confirm(msg))return;
+    }
+    resetSequence++;
+    clearVisualHold();clearOnlineSession();
+    if(online.channel&&sb){try{await sb.removeChannel(online.channel);}catch(e){}}
+    online.session++;clearTimeout(online.pollTimer);clearTimeout(online.syncTimer);clearInterval(online.remoteTick);
+    online.ownOps.clear();online.confirmedOps.clear();online.lastPromptKey=null;online.lastTurnStartSnapshot=null;
+    Object.assign(online,{authority:false,dirty:false,pending:null,inFlight:false,syncError:false,enabled:false,role:null,slot:null,code:null,token:null,version:0,channel:null,applying:false,remoteTimerEndsAt:null});
+    stopRecognition();pauseTimer();cancelHostSpeech();
+    document.body.classList.remove("kb-open");
+    els.game.classList.remove("is-paused","is-solo","sudden");
+    els.end.classList.remove("is-solo");
+    const overlay=document.querySelector("#startCountdown");if(overlay)overlay.hidden=true;
+    game=null;
+    els.game.hidden=true;els.end.hidden=true;els.lobby.hidden=false;
+    updatePauseControl();refreshSessionRecovery();refreshLobbyCards();updateMusic();
+  }
+
   function loadPrefs(){
     try{
-      const p=JSON.parse(localStorage.getItem(PREFS_KEY)||"null");if(!p)return;
-      if(typeof p.name1==="string"&&p.name1.trim())els.name1.value=p.name1.slice(0,18);
-      if(typeof p.name2==="string"&&p.name2.trim())els.name2.value=p.name2.slice(0,18);
-      if(typeof p.onlineName==="string"&&p.onlineName.trim())els.onlineName.value=p.onlineName.slice(0,18);
-      if(p.seconds&&["120","150","180","200"].includes(String(p.seconds)))els.timerSelect.value=String(p.seconds);
-      if(typeof p.spicy==="boolean")spicyMode=p.spicy;
-      if(typeof p.fx==="boolean")fxOn=p.fx;
+      const p=JSON.parse(localStorage.getItem(PREFS_KEY)||"null");
+      if(p){
+        if(typeof p.name1==="string"&&p.name1.trim())els.name1.value=p.name1.slice(0,18);
+        if(typeof p.name2==="string"&&p.name2.trim())els.name2.value=p.name2.slice(0,18);
+        if(typeof p.onlineName==="string"&&p.onlineName.trim())els.onlineName.value=p.onlineName.slice(0,18);
+        if(typeof p.soloName==="string"&&p.soloName.trim()&&els.soloName)els.soloName.value=p.soloName.slice(0,18);
+        if(p.seconds&&["120","150","180","200"].includes(String(p.seconds)))els.timerSelect.value=String(p.seconds);
+        if(p.onlineSeconds&&["120","150","180","200"].includes(String(p.onlineSeconds))&&els.onlineTimerSelect)els.onlineTimerSelect.value=String(p.onlineSeconds);
+        if(p.soloSeconds&&["120","150","180","200"].includes(String(p.soloSeconds))&&els.soloTimerSelect)els.soloTimerSelect.value=String(p.soloSeconds);
+        if(p.localFormat==="blitz"||p.localFormat==="classic")lobbyConfig.localFormat=p.localFormat;
+        if(p.onlineFormat==="blitz"||p.onlineFormat==="classic")lobbyConfig.onlineFormat=p.onlineFormat;
+        if(p.soloFormat==="blitz"||p.soloFormat==="classic")lobbyConfig.soloFormat=p.soloFormat;
+        if(typeof p.localLifelines==="boolean")lobbyConfig.localLifelines=p.localLifelines;
+        if(typeof p.onlineLifelines==="boolean")lobbyConfig.onlineLifelines=p.onlineLifelines;
+        if(typeof p.soloLifelines==="boolean")lobbyConfig.soloLifelines=p.soloLifelines;
+        if(typeof p.spicy==="boolean")spicyMode=p.spicy;
+        if(typeof p.fx==="boolean")fxOn=p.fx;
+      }
     }catch(_){}
+    syncFormatGroup(els.localFormatGroup,els.localTimerWrap,lobbyConfig.localFormat);
+    syncFormatGroup(els.onlineFormatGroup,els.onlineTimerWrap,lobbyConfig.onlineFormat);
+    syncFormatGroup(els.soloFormatGroup,els.soloTimerWrap,lobbyConfig.soloFormat);
+    syncSwitch(els.localLifelinesToggle,lobbyConfig.localLifelines);
+    syncSwitch(els.onlineLifelinesToggle,lobbyConfig.onlineLifelines);
+    syncSwitch(els.soloLifelinesToggle,lobbyConfig.soloLifelines);
     syncOptionButtons();
+    refreshLobbyCards();
   }
   function savePrefs(){
     try{
@@ -2004,7 +2171,16 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
         name1:(els.name1.value||"").trim().slice(0,18),
         name2:(els.name2.value||"").trim().slice(0,18),
         onlineName:(els.onlineName.value||"").trim().slice(0,18),
+        soloName:(els.soloName?.value||"").trim().slice(0,18),
         seconds:els.timerSelect.value,
+        onlineSeconds:els.onlineTimerSelect?.value||"150",
+        soloSeconds:els.soloTimerSelect?.value||"150",
+        localFormat:lobbyConfig.localFormat,
+        onlineFormat:lobbyConfig.onlineFormat,
+        soloFormat:lobbyConfig.soloFormat,
+        localLifelines:lobbyConfig.localLifelines,
+        onlineLifelines:lobbyConfig.onlineLifelines,
+        soloLifelines:lobbyConfig.soloLifelines,
         spicy:spicyMode,
         fx:fxOn
       }));
@@ -2088,12 +2264,54 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
   });
   els.playAgain.addEventListener("click",()=>{if(online.enabled){onlineRematch();}else resetGame(false,true);});
   if(els.swapNames)els.swapNames.addEventListener("click",swapLobbyNames);
-  [els.name1,els.name2,els.onlineName].forEach(inp=>{
+  [els.name1,els.name2,els.onlineName,els.soloName].forEach(inp=>{
     if(!inp)return;
     inp.addEventListener("focus",()=>{try{inp.select();}catch(_){}});
     inp.addEventListener("change",savePrefs);
   });
-  els.timerSelect.addEventListener("change",savePrefs);
+  [els.timerSelect,els.onlineTimerSelect,els.soloTimerSelect].forEach(sel=>{
+    if(sel)sel.addEventListener("change",savePrefs);
+  });
+  document.querySelectorAll(".mode-tab").forEach(btn=>{
+    btn.addEventListener("click",()=>selectLobbyTab(btn.dataset.modeTab));
+  });
+  function bindFormatGroup(groupEl,timerWrapEl,prop){
+    if(!groupEl)return;
+    groupEl.querySelectorAll(".format-opt").forEach(btn=>{
+      btn.addEventListener("click",()=>{
+        lobbyConfig[prop]=btn.dataset.format==="blitz"?"blitz":"classic";
+        syncFormatGroup(groupEl,timerWrapEl,lobbyConfig[prop]);
+        savePrefs();refreshLobbyCards();
+      });
+    });
+  }
+  bindFormatGroup(els.localFormatGroup,els.localTimerWrap,"localFormat");
+  bindFormatGroup(els.onlineFormatGroup,els.onlineTimerWrap,"onlineFormat");
+  bindFormatGroup(els.soloFormatGroup,els.soloTimerWrap,"soloFormat");
+  function bindSwitch(btn,prop){
+    if(!btn)return;
+    btn.addEventListener("click",()=>{
+      lobbyConfig[prop]=!lobbyConfig[prop];
+      syncSwitch(btn,lobbyConfig[prop]);
+      savePrefs();
+    });
+  }
+  bindSwitch(els.localLifelinesToggle,"localLifelines");
+  bindSwitch(els.onlineLifelinesToggle,"onlineLifelines");
+  bindSwitch(els.soloLifelinesToggle,"soloLifelines");
+  if(els.backToLobbyMenuBtn)els.backToLobbyMenuBtn.addEventListener("click",()=>returnToLobby(true));
+  if(els.backToLobbyBtn)els.backToLobbyBtn.addEventListener("click",()=>returnToLobby(false));
+  if(els.dailyShareBtn)els.dailyShareBtn.addEventListener("click",()=>{
+    if(!Modes)return;
+    const key=Modes.localDateKey(),daily=Modes.getDailyState(localStorage,key);
+    if(!daily.todayEntry)return;
+    const text=Modes.buildShareText({
+      mode:"daily",format:"classic",dailyKey:key,totalSeconds:150,dailyStreak:daily.currentStreak,
+      medals:daily.todayEntry.medals||[],
+      players:[{name:(els.soloName?.value||"Jugador").trim(),correct:daily.todayEntry.correct,timeUsedMs:daily.todayEntry.timeUsedMs,states:daily.todayEntry.states}]
+    });
+    shareResultText(text);
+  });
   els.createOnline.addEventListener("click",async()=>{savePrefs();els.onlinePanel.hidden=false;els.joinRow.hidden=true;await primeAV();createOnlineRoom();});
   els.showJoin.addEventListener("click",()=>{els.onlinePanel.hidden=false;els.joinRow.hidden=false;els.roomInfo.hidden=true;onlineMsg("Ingresá el código que te pasó el otro jugador.");});
   els.joinOnline.addEventListener("click",async()=>{savePrefs();await primeAV();joinOnlineRoom();});
@@ -2212,7 +2430,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
   $("#resumeOnlineBtn").addEventListener("click",restoreOnlineSession);refreshSessionRecovery();
   loadPrefs();
   const inviteCode=document.body.dataset.inviteCode||new URLSearchParams(location.search).get("sala")||"";
-  if(/^[A-Z0-9]{6}$/.test(inviteCode)){els.showJoin.click();els.roomCodeInput.value=inviteCode;els.onlinePanel.scrollIntoView({block:"nearest"});onlineMsg("Código cargado. Revisá tu nombre y tocá ENTRAR.");}
+  if(/^[A-Z0-9]{6}$/.test(inviteCode)){selectLobbyTab("online");els.showJoin.click();els.roomCodeInput.value=inviteCode;els.onlinePanel.scrollIntoView({block:"nearest"});onlineMsg("Código cargado. Revisá tu nombre y tocá ENTRAR.");}
   setupMusic();setupRecognition();setVoiceStatus("fish","Voz Fish incluida en esta versión. No necesitás configurar ninguna clave.");
 
 })();
