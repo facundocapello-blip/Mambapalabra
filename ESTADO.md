@@ -3,11 +3,15 @@
 ## Continuidad (bloque de traspaso — se reescribe en cada sesión, ver `docs/PROTOCOLO-IA.md`)
 - Actualizado: 2026-12-01 · por: Antigravity
 - Carpeta oficial: `C:\Users\fcapello\work\proyectos\mambapalabra`
-- Rama de trabajo: `production` · Base anterior estable: `85e37b7`
-- Publicado: https://facundocapello-blip.github.io/Mambapalabra/ · versión `B1.13.2-MESA-V2` (rediseño *Mesa de Juego Porteña* + 4 mecánicas nuevas)
+- Rama de trabajo: `production` · Commit base: `b823730` (local, sin pushear aún; `origin/production` en `0c272ea`)
+- Sin commitear: nada
+- Qué se hizo: Rediseño de portada a **Tapa de 4 Fichas** sin formularios en pantalla inicial (`#lobbyCover` → paso 2 `#lobbySetup` con `← Modos` y `Escape`, preservando deep-links `?sala=` y recuperación online) + nuevo logo SVG **Ficha Kraft M + micro-arco de 3 fichitas** (`static/logo-mambapalabra.svg` + inline en portada y barra superior en partida) + corrección de padding en `.answer-row` y contraste WCAG AA (>5:1) en `#dailyCard`.
+- Pruebas reales: `node --test tests/game-modes.test.mjs` (15/15 PASS); `impeccable detect --json index.html` (0 alertas de contraste y 0 de layout); inspección visual móvil `390×844` en Chrome DevTools (`scrollHeight=844/844` sin scroll en portada, paso 2, arranque de partida local con logo SVG en barra y 0 errores de consola).
+- Publicado: https://facundocapello-blip.github.io/Mambapalabra/ · versión `B1.13.2-MESA-V2` (falta autorizar `git push origin production` para publicar `b823730`)
 - Estable / rollback: tag `estable-20261130` (`a5e6cbe`)
 - En curso: nadie
-- Próxima tarea recomendada: Probar Mambapalabra v2 en iPhone real (audio al primer toque en Desafío del Día / Local / Solo, teclado virtual compacto y compartir por WhatsApp; checklist en `~/work/mambapalabra-prueba-iphone.md`).
+- Errores pendientes: ninguno
+- Próxima tarea recomendada: Autorizar `git push origin production` para publicar la nueva portada + logo y luego probar en iPhone real (checklist en `~/work/mambapalabra-prueba-iphone.md`).
 - Ramas remotas abiertas: `feature/b113-rosco-audio-ux`, `main`, `qa/b112-guest-voice-handoff`, `rediseno-rosco-centro`, `staging/game-feel-v1`
 - Ramas archivadas el 2026-11-30 (tag `archivo/<rama>`): ninguna.
 - Decisiones cerradas (no revertir): Se publica desde `production` (rama por defecto en GitHub desde 2026-11-30). `main` no tiene el juego: no publicar desde ahí. Modo Online **activo** (aprobado). Rosco de **25 letras** sin K ni W (aprobado). 522 definiciones en el juego. No mover ni renombrar `fish-bank/`, `fish-audio/`, `new-audio/`. Identidad visual **Mesa de Juego Porteña** (`DESIGN.md`, aprobada 2026-12-01).
