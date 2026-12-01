@@ -25,13 +25,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2" />
+<link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
 <div class="app">
   <header class="top">
     <div class="game-brand">
-      <span class="brand-tile" aria-hidden="true"><img src="_cdn/static/31362222-7018-42b4-aa8d-7554039935b4-mambapalabra-monograma-final.png" width="26" height="26" alt="" /></span>
+      <span class="brand-tile" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="32" height="32" fill="none" aria-hidden="true">
+          <rect x="3" y="4.5" width="58" height="57" rx="14" fill="#C9B290"/>
+          <rect x="3" y="2.5" width="58" height="56" rx="14" fill="#E8DBC4" stroke="#17171A" stroke-width="2.8"/>
+          <rect x="7.5" y="7" width="49" height="47" rx="10" fill="none" stroke="#FAF7F1" stroke-width="1.8" stroke-opacity="0.82"/>
+          <circle cx="20.5" cy="14.5" r="3.4" fill="#179660" stroke="#17171A" stroke-width="1.5"/>
+          <circle cx="32" cy="12.5" r="3.8" fill="#DE4231" stroke="#17171A" stroke-width="1.5"/>
+          <circle cx="43.5" cy="14.5" r="3.4" fill="#E5A016" stroke="#17171A" stroke-width="1.5"/>
+          <path d="M17.5 47V25H23.6L32 37.9L40.4 25H46.5V47H40.8V33.9L33.9 44.4H30.1L23.2 33.9V47H17.5Z" fill="#17171A"/>
+        </svg>
+      </span>
       <span>MAMBAPALABRA</span>
     </div>
     <div class="top-actions">
@@ -54,50 +64,94 @@
   </header>
 
   <section id="lobby" class="card lobby">
-    <div class="lobby-header">
-      <div class="lobby-monogram">
-        <img src="_cdn/static/31362222-7018-42b4-aa8d-7554039935b4-mambapalabra-monograma-final.png" width="38" height="38" alt="Logo Mambapalabra">
+    <div id="lobbyCover" class="lobby-cover">
+      <div class="lobby-header">
+        <div class="lobby-monogram" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="74" height="74" fill="none" aria-hidden="true">
+            <rect x="3" y="4.5" width="58" height="57" rx="14" fill="#C9B290"/>
+            <rect x="3" y="2.5" width="58" height="56" rx="14" fill="#E8DBC4" stroke="#17171A" stroke-width="2.5"/>
+            <rect x="7.5" y="7" width="49" height="47" rx="10" fill="none" stroke="#FAF7F1" stroke-width="1.75" stroke-opacity="0.82"/>
+            <circle cx="20.5" cy="14.5" r="3.4" fill="#179660" stroke="#17171A" stroke-width="1.4"/>
+            <circle cx="32" cy="12.5" r="3.8" fill="#DE4231" stroke="#17171A" stroke-width="1.4"/>
+            <circle cx="43.5" cy="14.5" r="3.4" fill="#E5A016" stroke="#17171A" stroke-width="1.4"/>
+            <path d="M17.5 47V25H23.6L32 37.9L40.4 25H46.5V47H40.8V33.9L33.9 44.4H30.1L23.2 33.9V47H17.5Z" fill="#17171A"/>
+          </svg>
+        </div>
+        <div class="lobby-title-block">
+          <h1>MAMBAPALABRA</h1>
+          <p class="lobby-subtitle" role="status">El rosco en mesa · 522 definiciones con voz</p>
+        </div>
       </div>
-      <div class="lobby-title-block">
-        <h1>MAMBAPALABRA</h1>
-        <p class="lobby-subtitle" role="status">El rosco en mesa · 522 definiciones</p>
+
+      <div class="cover-deck">
+        <article id="dailyCard" class="daily-card">
+          <div class="daily-card-head">
+            <div class="daily-badges">
+              <span id="dailyDateBadge" class="stamp-pill">HOY</span>
+              <span id="dailyStreakBadge" class="stamp-pill streak" hidden></span>
+            </div>
+          </div>
+          <h2>Desafío del Día</h2>
+          <p id="dailyStatusText" class="daily-status">Mismo rosco de 25 letras para todos · 150 s · Sin comodines.</p>
+          <div class="daily-actions">
+            <button id="dailyStartBtn" class="btn-daily-cta" type="button">JUGAR HOY →</button>
+            <button id="dailyShareBtn" class="btn-primary-sm" type="button" hidden>COMPARTIR RESULTADO</button>
+            <button id="dailyReviewBtn" class="btn-secondary-sm" type="button" hidden>VER REPASO</button>
+          </div>
+        </article>
+
+        <div class="cover-duo-grid">
+          <button type="button" class="cover-mode-tile" data-open-mode="local">
+            <span class="cover-tile-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <span class="cover-tile-copy">
+              <strong>1 vs 1 Local</strong>
+              <span>Dos en este celular</span>
+            </span>
+          </button>
+
+          <button type="button" class="cover-mode-tile" data-open-mode="online">
+            <span class="cover-tile-top">
+              <span class="cover-tile-icon is-online" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M8.5 8.5a5 5 0 0 0 0 7"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+              </span>
+              <span id="coverResumeBadge" class="cover-resume-pill" hidden>Activa</span>
+            </span>
+            <span class="cover-tile-copy">
+              <strong>1 vs 1 Online</strong>
+              <span>Creá o unite a sala</span>
+            </span>
+          </button>
+        </div>
+
+        <button type="button" class="cover-solo-tile" data-open-mode="solo">
+          <span class="cover-solo-copy">
+            <strong>Solo Libre</strong>
+            <span>Clásico 25 o Relámpago 10 · 60 s</span>
+          </span>
+          <span id="coverSoloBestBadge" class="stamp-pill streak">Tu récord →</span>
+        </button>
       </div>
     </div>
 
-    <article id="dailyCard" class="daily-card">
-      <div class="daily-card-head">
-        <h2>Desafío del Día</h2>
-        <div class="daily-badges">
-          <span id="dailyDateBadge" class="stamp-pill">HOY</span>
-          <span id="dailyStreakBadge" class="stamp-pill streak" hidden></span>
-        </div>
-      </div>
-      <p id="dailyStatusText" class="daily-status">Mismo rosco de 25 letras para todos · 150 s · Sin comodines.</p>
-      <div class="daily-actions">
-        <button id="dailyStartBtn" class="btn-primary-sm" type="button">JUGAR HOY</button>
-        <button id="dailyShareBtn" class="btn-primary-sm" type="button" hidden>COMPARTIR RESULTADO</button>
-        <button id="dailyReviewBtn" class="btn-secondary-sm" type="button" hidden>VER REPASO</button>
-      </div>
-    </article>
-
-    <div class="mode-deck">
-      <div class="mode-tabs" role="tablist" aria-label="Modos de juego">
-        <button class="mode-tab" type="button" role="tab" data-mode-tab="local" aria-controls="tabLocal" aria-selected="true">1 vs 1 Local</button>
-        <button class="mode-tab" type="button" role="tab" data-mode-tab="online" aria-controls="tabOnline" aria-selected="false">Online</button>
-        <button class="mode-tab" type="button" role="tab" data-mode-tab="solo" aria-controls="tabSolo" aria-selected="false">Solo Libre</button>
+    <div id="lobbySetup" class="mode-deck lobby-setup" hidden>
+      <div class="setup-topbar">
+        <button id="lobbyBackBtn" class="lobby-back-btn" type="button">← Modos</button>
+        <h2 id="lobbySetupTitle" class="setup-title" tabindex="-1">1 vs 1 Local</h2>
       </div>
 
-      <div id="tabLocal" class="tab-panel" role="tabpanel">
+      <div id="tabLocal" class="tab-panel" role="region" aria-label="Configuración 1 vs 1 Local">
         <div class="setup-grid">
           <div class="setup-names-row">
             <div class="setup-field">
               <label for="name1">EMPIEZA (J1)</label>
-              <input id="name1" maxlength="18" value="Mamba" placeholder="Jugador 1">
+              <input id="name1" maxlength="18" value="Mamba" placeholder="Jugador 1" autocomplete="nickname">
             </div>
             <button id="swapNamesBtn" class="swap-names-btn" type="button" aria-label="Invertir quién empieza" title="Invertir quién empieza">⇄</button>
             <div class="setup-field">
               <label for="name2">JUGADOR 2</label>
-              <input id="name2" maxlength="18" value="Facu" placeholder="Jugador 2">
+              <input id="name2" maxlength="18" value="Facu" placeholder="Jugador 2" autocomplete="off">
             </div>
           </div>
 
@@ -129,7 +183,7 @@
         <div class="start-av-hint" hidden></div>
       </div>
 
-      <div id="tabOnline" class="tab-panel" role="tabpanel" hidden>
+      <div id="tabOnline" class="tab-panel" role="region" aria-label="Configuración 1 vs 1 Online" hidden>
         <div class="setup-grid">
           <div id="onlineFormatGroup" class="format-group" role="group" aria-label="Formato de sala online">
             <button type="button" class="format-opt" data-format="classic" aria-pressed="true"><strong>Clásico</strong><span>25 letras</span></button>
@@ -163,7 +217,7 @@
         <div id="onlinePanel" class="online-card" hidden>
           <div class="online-top"><strong>TU SALA</strong><span id="onlineLive" class="online-live">ONLINE</span></div>
           <label for="onlineName">TU NOMBRE</label>
-          <input id="onlineName" maxlength="18" placeholder="Tu nombre">
+          <input id="onlineName" maxlength="18" placeholder="Tu nombre" autocomplete="nickname">
           <div id="joinRow" class="online-row" hidden>
             <input id="roomCodeInput" maxlength="6" placeholder="CÓDIGO">
             <button id="joinOnlineBtn" type="button">ENTRAR</button>
@@ -178,11 +232,11 @@
         </div>
       </div>
 
-      <div id="tabSolo" class="tab-panel" role="tabpanel" hidden>
+      <div id="tabSolo" class="tab-panel" role="region" aria-label="Configuración Solo Libre" hidden>
         <div class="setup-grid">
           <div class="setup-field timer-field">
             <label for="soloName">TU NOMBRE</label>
-            <input id="soloName" maxlength="18" value="Facu" placeholder="Tu nombre">
+            <input id="soloName" maxlength="18" value="Facu" placeholder="Tu nombre" autocomplete="nickname">
           </div>
 
           <div id="soloFormatGroup" class="format-group" role="group" aria-label="Formato de rosco solo">
@@ -433,6 +487,8 @@ function setupMusic(){const button=document.querySelector('#musicBtn');button.ad
     streak1:$("#streak1"),streak2:$("#streak2"),finalRosco1:$("#finalRosco1"),finalRosco2:$("#finalRosco2"),confetti:$("#confettiLayer"),
     dailyCard:$("#dailyCard"),dailyDateBadge:$("#dailyDateBadge"),dailyStatusText:$("#dailyStatusText"),dailyStreakBadge:$("#dailyStreakBadge"),
     dailyStartBtn:$("#dailyStartBtn"),dailyShareBtn:$("#dailyShareBtn"),dailyReviewBtn:$("#dailyReviewBtn"),
+    lobbyCover:$("#lobbyCover"),lobbySetup:$("#lobbySetup"),lobbyBackBtn:$("#lobbyBackBtn"),lobbySetupTitle:$("#lobbySetupTitle"),
+    coverResumeBadge:$("#coverResumeBadge"),coverSoloBestBadge:$("#coverSoloBestBadge"),
     tabLocal:$("#tabLocal"),tabOnline:$("#tabOnline"),tabSolo:$("#tabSolo"),
     localFormatGroup:$("#localFormatGroup"),localTimerWrap:$("#localTimerWrap"),localLifelinesToggle:$("#localLifelinesToggle"),
     onlineFormatGroup:$("#onlineFormatGroup"),onlineTimerWrap:$("#onlineTimerWrap"),onlineTimerSelect:$("#onlineTimerSelect"),onlineLifelinesToggle:$("#onlineLifelinesToggle"),
@@ -550,7 +606,7 @@ function setupMusic(){const button=document.querySelector('#musicBtn');button.ad
     catch(_){onlineMsg("Este navegador no permite recuperar la sala después de recargar.",true);}
   }
   function clearOnlineSession(){try{sessionStorage.removeItem(ONLINE_SESSION_KEY);}catch(_){}refreshSessionRecovery();}
-  function refreshSessionRecovery(){const button=$("#resumeOnlineBtn");if(button)button.hidden=!savedOnlineSession()||online.enabled;}
+  function refreshSessionRecovery(){const hasSaved=Boolean(savedOnlineSession())&&!online.enabled;const button=$("#resumeOnlineBtn");if(button)button.hidden=!hasSaved;if(els.coverResumeBadge)els.coverResumeBadge.hidden=!hasSaved;}
   async function resumeOnlineTurn(row){
     if(!game||game.over||!online.authority)return;
     if(game.turnState===TURN_STATE.ANSWERING){
@@ -2341,15 +2397,34 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     }
   }
 
-  function selectLobbyTab(tab){
+  const LOBBY_TITLES={local:"1 vs 1 Local",online:"1 vs 1 Online",solo:"Solo Libre"};
+  let lastLobbyTrigger=null;
+  function showLobbyCover(restoreFocus=false){
+    if(els.lobbyCover)els.lobbyCover.hidden=false;
+    if(els.lobbySetup)els.lobbySetup.hidden=true;
+    if(restoreFocus&&lastLobbyTrigger&&typeof lastLobbyTrigger.focus==="function"){
+      try{lastLobbyTrigger.focus();}catch(_){}
+    }
+    refreshLobbyCards();
+  }
+  function selectLobbyTab(tab,openSetup=true,triggerEl=null){
     const valid=["local","online","solo"].includes(tab)?tab:"local";
     lobbyConfig.tab=valid;
-    document.querySelectorAll(".mode-tab").forEach(btn=>{
-      btn.setAttribute("aria-selected",String(btn.dataset.modeTab===valid));
-    });
+    if(triggerEl)lastLobbyTrigger=triggerEl;
+    if(els.lobbySetupTitle)els.lobbySetupTitle.textContent=LOBBY_TITLES[valid]||"Partida";
     if(els.tabLocal)els.tabLocal.hidden=valid!=="local";
     if(els.tabOnline)els.tabOnline.hidden=valid!=="online";
     if(els.tabSolo)els.tabSolo.hidden=valid!=="solo";
+    if(openSetup){
+      if(els.lobbyCover)els.lobbyCover.hidden=true;
+      if(els.lobbySetup){
+        els.lobbySetup.hidden=false;
+        els.lobbySetup.classList.remove("is-entering");
+        void els.lobbySetup.offsetWidth;
+        els.lobbySetup.classList.add("is-entering");
+      }
+      if(els.lobbySetupTitle&&triggerEl){try{els.lobbySetupTitle.focus({preventScroll:true});}catch(_){}}
+    }
     refreshLobbyCards();
   }
   function syncFormatGroup(groupEl,timerWrapEl,formatValue){
@@ -2415,6 +2490,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
         els.dailyStreakBadge.textContent=`🔥 ${daily.currentStreak} ${daily.currentStreak===1?"día":"días"}`;
       }
     }
+    if(els.dailyCard)els.dailyCard.classList.toggle("is-done",Boolean(daily.todayEntry));
     if(daily.todayEntry){
       const total=daily.todayEntry.states?.length||25;
       if(els.dailyStatusText)els.dailyStatusText.textContent=`Completado hoy: ${daily.todayEntry.correct}/${total} en ${formatMmSsLocal(daily.todayEntry.timeUsedMs)} · Volvé mañana por otro rosco.`;
@@ -2427,14 +2503,20 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
       if(els.dailyShareBtn)els.dailyShareBtn.hidden=true;
       if(els.dailyReviewBtn)els.dailyReviewBtn.hidden=true;
     }
+    const fmt=lobbyConfig.soloFormat==="blitz"?"blitz":"classic";
+    const best=Modes.getSoloBest(localStorage,fmt);
     if(els.soloRecordLine){
-      const fmt=lobbyConfig.soloFormat==="blitz"?"blitz":"classic";
-      const best=Modes.getSoloBest(localStorage,fmt);
       if(best){
         els.soloRecordLine.textContent=`🏆 Mejor marca (${fmt==="blitz"?"Relámpago":"Clásico"}): ${best.correct}/${best.total} · ${formatMmSsLocal(best.timeUsedMs)}`;
       }else{
         els.soloRecordLine.textContent="Todavía sin récord en este formato";
       }
+    }
+    if(els.coverSoloBestBadge){
+      const bestClassic=Modes.getSoloBest(localStorage,"classic");
+      const bestBlitz=Modes.getSoloBest(localStorage,"blitz");
+      const pick=best||bestClassic||bestBlitz;
+      els.coverSoloBestBadge.textContent=pick?`Récord ${pick.correct}/${pick.total} ✓`:"Tu récord →";
     }
   }
   async function returnToLobby(confirmIfActive=false){
@@ -2463,6 +2545,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     const overlay=document.querySelector("#startCountdown");if(overlay)overlay.hidden=true;
     game=null;
     els.game.hidden=true;els.end.hidden=true;els.lobby.hidden=false;
+    showLobbyCover(false);
     updatePauseControl();refreshSessionRecovery();refreshLobbyCards();updateMusic();
   }
 
@@ -2695,7 +2778,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
   if(els.dailyStartBtn)els.dailyStartBtn.addEventListener("click",async()=>{
     els.dailyStartBtn.disabled=true;els.dailyStartBtn.textContent="PREPARANDO SONIDO…";
     await primeAV();
-    els.dailyStartBtn.textContent="JUGAR HOY";
+    els.dailyStartBtn.textContent="JUGAR HOY →";
     els.dailyStartBtn.disabled=false;
     await startSoloGame("daily");
   });
@@ -2720,8 +2803,16 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
   [els.timerSelect,els.onlineTimerSelect,els.soloTimerSelect].forEach(sel=>{
     if(sel)sel.addEventListener("change",savePrefs);
   });
-  document.querySelectorAll(".mode-tab").forEach(btn=>{
-    btn.addEventListener("click",()=>selectLobbyTab(btn.dataset.modeTab));
+  document.querySelectorAll("[data-open-mode]").forEach(btn=>{
+    btn.addEventListener("click",()=>selectLobbyTab(btn.dataset.openMode,true,btn));
+  });
+  if(els.lobbyBackBtn)els.lobbyBackBtn.addEventListener("click",()=>showLobbyCover(true));
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&els.lobby&&!els.lobby.hidden&&els.lobbySetup&&!els.lobbySetup.hidden){
+      const menu=document.querySelector(".options-menu-wrap");
+      if(menu&&menu.open){menu.open=false;return;}
+      showLobbyCover(true);
+    }
   });
   function bindFormatGroup(groupEl,timerWrapEl,prop){
     if(!groupEl)return;
