@@ -1,5 +1,7 @@
 # Mambapalabra — reglas para trabajar acá
 
+> **Continuidad entre IA (obligatorio):** seguir `docs/PROTOCOLO-IA.md`. Carpeta oficial: `C:\Users\fcapello\work\proyectos\mambapalabra`. Rama de trabajo: `production`. Estado de traspaso: bloque «Continuidad» de `ESTADO.md` (leerlo al empezar, reescribirlo al terminar).
+
 Leer `README.md` primero. Reglas específicas de este repo:
 
 ## Publicación

@@ -1,5 +1,17 @@
 # ESTADO — Mambapalabra
 
+## Continuidad (bloque de traspaso — se reescribe en cada sesión, ver `docs/PROTOCOLO-IA.md`)
+- Actualizado: 2026-11-30 · por: Claude Code (auditoría multi-IA)
+- Carpeta oficial: `C:\Users\fcapello\work\proyectos\mambapalabra`
+- Rama de trabajo: `production` · Commit base: `a5e6cbe` (= `origin/production`) · Sin commitear: nada
+- Publicado: https://facundocapello-blip.github.io/Mambapalabra/ · commit desplegado `a5e6cbe` · HTTP 200 verificado 2026-11-30
+- Estable / rollback: tag `estable-20261130` (`a5e6cbe`)
+- En curso: nadie
+- Próxima tarea recomendada: Probar en iPhone real (checklist `~/work/mambapalabra-prueba-iphone.md`).
+- Ramas remotas abiertas: `feature/b113-rosco-audio-ux`, `main`, `qa/b112-guest-voice-handoff`, `rediseno-rosco-centro`, `staging/game-feel-v1`
+- Ramas archivadas el 2026-11-30 (tag `archivo/<rama>`): ninguna.
+- Decisiones cerradas (no revertir): Se publica desde `production` (rama por defecto en GitHub desde 2026-11-30). `main` no tiene el juego: no publicar desde ahí. Modo Online **activo** (aprobado). Rosco de **25 letras** sin K ni W (aprobado). 522 definiciones en el juego. No mover ni renombrar `fish-bank/`, `fish-audio/`, `new-audio/`.
+
 Actualizado: 2026-11-29
 
 ## Publicado
