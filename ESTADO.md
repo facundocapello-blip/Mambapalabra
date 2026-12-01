@@ -1,12 +1,12 @@
 # ESTADO — Mambapalabra
 
 ## Continuidad (bloque de traspaso — se reescribe en cada sesión, ver `docs/PROTOCOLO-IA.md`)
-- Actualizado: 2026-11-30 · por: Claude Code (auditoría multi-IA)
+- Actualizado: 2026-12-01 · por: Antigravity (ejecución de plan v2)
 - Carpeta oficial: `C:\Users\fcapello\work\proyectos\mambapalabra`
-- Rama de trabajo: `production` · Commit base: `a5e6cbe` (= `origin/production`) · Sin commitear: nada
-- Publicado: https://facundocapello-blip.github.io/Mambapalabra/ · commit desplegado `a5e6cbe` · HTTP 200 verificado 2026-11-30
+- Rama de trabajo: `feature/mesa-portena-v2` (desde `production` `85e37b7`)
+- Publicado: https://facundocapello-blip.github.io/Mambapalabra/ · commit desplegado `85e37b7` · rama `production` sin tocar
 - Estable / rollback: tag `estable-20261130` (`a5e6cbe`)
-- En curso: nadie
+- En curso: Antigravity · Rediseño Mesa de Juego Porteña + 4 mecánicas nuevas (rama `feature/mesa-portena-v2`)
 - Próxima tarea recomendada: Probar en iPhone real (checklist `~/work/mambapalabra-prueba-iphone.md`).
 - Ramas remotas abiertas: `feature/b113-rosco-audio-ux`, `main`, `qa/b112-guest-voice-handoff`, `rediseno-rosco-centro`, `staging/game-feel-v1`
 - Ramas archivadas el 2026-11-30 (tag `archivo/<rama>`): ninguna.
