@@ -9,7 +9,7 @@
 
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#261375" />
+<meta name="theme-color" content="#F3E9D8" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -20,427 +20,227 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 <link rel="manifest" href="manifest.webmanifest" />
-<meta name="description" content="Mambapalabra: el juego del rosco para dos jugadores, con definiciones y voz." />
-<meta name="mambapalabra-version" content="B1.13.1-UX1-GF1">
+<meta name="description" content="Mambapalabra: el juego del rosco para jugar solo o de a dos, con definiciones, voz y desafío diario." />
+<meta name="mambapalabra-version" content="B1.13.2-MESA-V2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-
-
-
-<style>
-/* =====================================================================
-   MAMBAPALABRA — diseño "rosco al centro"
-   Conserva todos los IDs/clases que usa el JS. El orden visual se
-   resuelve con flex/order; el DOM no se mueve.
-   ===================================================================== */
-*,*::before,*::after{box-sizing:border-box}
-:root{
-  --ink:#0a1620; --ink2:#0e2130; --surf:rgba(255,255,255,.055); --surf2:rgba(255,255,255,.09);
-  --line:rgba(255,255,255,.1); --bone:#eef5f3; --mut:#8ba3ac;
-  --coral:#ff6a3d; --coral-d:#e04f23; --coral-s:#a83717;
-  --lime:#37d98a; --amber:#ffc24b; --red:#ff5566;
-  --accent:var(--coral); --good:var(--lime); --bad:var(--red); --text:var(--bone); --muted:var(--mut);
-  --disp:"Bricolage Grotesque",sans-serif; --body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  --r:16px;
-}
-html{height:100%}
-body{margin:0;min-height:100%;color:var(--bone);font-family:var(--body);-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;
-  background:radial-gradient(640px 420px at 50% 22%,rgba(255,106,61,.13),transparent 62%),linear-gradient(180deg,#0c1c28 0%,#0a1620 100%);
-  background-attachment:fixed}
-[hidden]{display:none!important}
-button{font:inherit;cursor:pointer;border:0;color:inherit;-webkit-tap-highlight-color:transparent}
-button:disabled{cursor:default}
-input,select{font:inherit;min-width:0}
-:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-
-.app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;
-  padding:calc(10px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom))}
-
-/* ---------- barra superior ---------- */
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin-bottom:6px;position:relative;z-index:30}
-.game-brand{font-family:var(--disp);font-weight:800;font-size:15px;letter-spacing:.04em;color:var(--bone)}
-.app:has(#game[hidden]) .game-brand{visibility:hidden}
-.app:has(#game[hidden]) #restartBtn,.app:has(#game[hidden]) .top-pause{display:none}
-.top-actions{display:flex;align-items:center;gap:7px;margin-left:auto;position:relative}
-.voice-status{display:none}
-.top-pause{height:38px;padding:0 13px;border-radius:12px;background:var(--surf);box-shadow:inset 0 0 0 1px var(--line);font-weight:800;font-size:12px;letter-spacing:.04em;color:var(--bone)}
-.top-pause[aria-pressed="true"]{background:var(--coral);color:#2a0e03;box-shadow:none}
-.options-menu-wrap{position:relative}
-.options-menu-wrap summary{list-style:none;width:38px;height:38px;border-radius:12px;background:var(--surf);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;color:var(--mut);font-size:17px;letter-spacing:.06em;cursor:pointer;user-select:none}
-.options-menu-wrap summary::-webkit-details-marker{display:none}
-.options-menu{position:absolute;right:0;top:44px;min-width:180px;background:#122634;border:1px solid var(--line);border-radius:14px;padding:6px;display:grid;gap:4px;box-shadow:0 18px 44px rgba(0,0,0,.5)}
-.options-menu button{width:100%;min-height:42px;text-align:left;padding:8px 12px;border-radius:10px;background:transparent;color:var(--bone);font-weight:700;font-size:13px}
-.options-menu button:hover{background:var(--surf2)}
-.options-menu button[aria-pressed="true"]{color:var(--coral)}
-.options-menu .btn-restart{color:var(--red)}
-
-/* ---------- lobby ---------- */
-.lobby{display:flex;flex-direction:column;gap:14px;padding:12px 0 10px;max-width:460px;width:100%;margin:0 auto}
-.lobby-logo{display:flex;flex-direction:column;align-items:center;gap:10px;margin:14px 0 2px;text-align:center}
-.lobby-logo img{width:64px;height:64px;border-radius:18px;box-shadow:0 12px 30px rgba(255,106,61,.25)}
-.lobby h1{margin:0;font-family:var(--disp);font-weight:800;font-size:32px;letter-spacing:-.01em;line-height:1}
-.lobby p[role="status"]{margin:0 0 6px;text-align:center;color:var(--mut);font-size:12.5px}
-.local-section,.online-section{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:18px;text-align:left}
-.lobby h2{margin:0 0 2px;font-family:var(--disp);font-weight:700;font-size:18px}
-.local-section>p,.online-section>p{margin:0 0 14px;color:var(--mut);font-size:13px}
-.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.setup-field label,.online-card label{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:700;margin-bottom:5px}
-.setup-field input,.setup-field select,.online-card input{width:100%;min-height:46px;border-radius:12px;padding:10px 12px;background:var(--ink2);color:var(--bone);border:1px solid var(--line);font-size:16px;text-align:center;font-weight:700}
-.setup-field select{text-align:center;-webkit-appearance:none;appearance:none;
-  background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);
-  background-position:calc(100% - 20px) 55%,calc(100% - 15px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
-.timer-field{grid-column:1/-1}
-.start{width:100%;min-height:56px;border-radius:16px;background:linear-gradient(180deg,var(--coral),var(--coral-d));color:#2a0e03;font-family:var(--disp);font-weight:800;font-size:18px;letter-spacing:.01em;
-  box-shadow:0 6px 0 var(--coral-s),0 12px 26px rgba(255,106,61,.28);transition:transform .08s,box-shadow .08s}
-.start:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 var(--coral-s)}
-.start:disabled{background:var(--surf2);color:var(--mut);box-shadow:none}
-.start.av-ready{box-shadow:0 6px 0 var(--coral-s),0 0 0 3px rgba(55,217,138,.35)}
-.start-av-hint,.hands-free{display:block;margin:10px 0 0;color:var(--mut);font-size:13px}
-.online-section{opacity:1}
-.online-actions button{flex:1;box-shadow:inset 0 0 0 1.5px var(--coral);color:var(--bone)}
-.online-actions{display:flex;gap:8px;margin-bottom:10px}
-.online-actions button,#resumeOnlineBtn,#joinOnlineBtn,.invite-actions button{min-height:42px;padding:0 14px;border-radius:12px;background:var(--surf2);color:var(--bone);font-weight:700;font-size:13px}
-.online-card{margin-top:10px;display:grid;gap:8px}
-.online-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut)}
-.online-row{display:flex;gap:8px}
-.online-badge{background:var(--ink2);border-radius:12px;padding:12px;font-size:13px}
-.online-code{font-family:var(--disp);font-weight:800;letter-spacing:.2em;color:var(--coral)}
-.invite-actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.invite-link-label{font-size:11px;color:var(--mut)}
-.online-note{font-size:12px;color:var(--mut);margin-top:4px}
-
-/* ---------- cuenta regresiva ---------- */
-.start-countdown{position:fixed;inset:0;z-index:90;background:#0a1620f2;color:var(--coral);display:grid;place-items:center;font-family:var(--disp);font-weight:800;font-size:clamp(120px,30vw,240px);line-height:1}
-
-/* ---------- partida ---------- */
-.game{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
-.card{background:transparent;border:0;border-radius:0;box-shadow:none}
-
-/* jugadores: dos pills */
-.status{display:flex;flex-direction:column;gap:6px}
-.status>div:first-child{display:none;text-align:center}
-.active-name{font-family:var(--disp);font-weight:800;font-size:15px}
-.active-meta{color:var(--mut);font-size:12px}
-.game.sudden .status>div:first-child{display:block}
-.scoreline{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.score{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:8px 12px;border-radius:15px;background:var(--surf);border:1px solid var(--line);transition:background .2s,border-color .2s}
-.score.active-score{background:linear-gradient(180deg,rgba(255,106,61,.2),rgba(255,106,61,.05));border-color:rgba(255,106,61,.5)}
-.score .player-label{grid-column:1;grid-row:1;font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.score .hits{grid-column:1;grid-row:2;display:flex;gap:9px;font-size:11.5px;color:var(--mut);font-weight:600}
-.hit-good{color:var(--lime)} .hit-bad{color:var(--red)}
-.score .timer{grid-column:2;grid-row:1/3;font-family:var(--disp);font-weight:800;font-size:19px;font-variant-numeric:tabular-nums;color:var(--bone)}
-.score.active-score .timer{color:var(--coral)}
-.score .timer.danger{color:var(--red)}
-
-/* escenario: el rosco */
-.boards{flex:1;min-height:0;display:grid;grid-template-columns:1fr;align-items:center;justify-items:center;position:relative}
-.stage-metrics{display:none}
-.player-card{padding:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;min-height:0}
-.player-card:not(.active){display:none}
-.player-head{display:none}
-.rosco{position:relative;aspect-ratio:1;width:min(var(--ring-size,270px),100%);margin:0 auto}
-.rosco::before{content:"";position:absolute;inset:-9px;border-radius:50%;
-  background:conic-gradient(from 0deg,var(--ringc,var(--coral)) calc(var(--time,1)*100%),rgba(255,255,255,.07) 0);
-  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));
-          mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));
-  filter:drop-shadow(0 0 9px rgba(255,106,61,.4));transition:--time .2s linear}
-.player-card.danger{--ringc:var(--red)}
-.player-card.danger .rosco::before{filter:drop-shadow(0 0 10px rgba(255,85,102,.55));animation:ringPulse 1s ease-in-out infinite}
-.game.sudden .rosco::before{display:none}
-@keyframes ringPulse{50%{opacity:.55}}
-.letter-chip{position:absolute;width:var(--chip-size,25px);height:var(--chip-size,25px);transform:translate(-50%,-50%);border-radius:50%;
-  display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:700;font-size:calc(var(--chip-size,25px)*.48);
-  background:#172c3a;color:#90a7b0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:background .15s,transform .15s}
-.letter-chip.correct{background:var(--lime);color:#04281a;box-shadow:0 0 9px rgba(55,217,138,.5)}
-.letter-chip.wrong{background:var(--red);color:#2e050c}
-.letter-chip.pending{background:var(--amber);color:#3a2900}
-.letter-chip.current{background:var(--coral);color:#2a0e03;transform:translate(-50%,-50%) scale(1.26);box-shadow:0 0 16px rgba(255,106,61,.7),0 0 0 3px rgba(255,106,61,.2);z-index:2}
-.letter-chip.disabled{background:rgba(255,255,255,.05);color:rgba(255,255,255,.28)}
-.rosco-center{position:absolute;inset:23%;border-radius:50%;background:radial-gradient(circle at 50% 36%,#15293700,#0a1822);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;text-align:center}
-.rosco-center strong{display:block;font-family:var(--disp);font-weight:800;font-size:var(--center-letter-size,58px);line-height:.9;color:var(--bone)}
-.rosco-center span{display:block;font-size:var(--center-name-size,10px);letter-spacing:.2em;color:var(--mut);margin-top:4px;overflow-wrap:anywhere}
-/* Conductor: el mini yo de Facu en el centro del rosco; la letra pasa a un globo arriba a la derecha. */
-.rosco-center.has-host{align-items:flex-end}
-.host-sprite{position:absolute;left:50%;bottom:5%;height:56%;aspect-ratio:92/100;transform:translateX(-50%);
-  background:url("static/faca-sprite.webp") 0 0/800% 1100% no-repeat;pointer-events:none}
-.rosco-center.has-host .center-label{position:absolute;top:6%;right:4%;width:37%;aspect-ratio:1.1;border-radius:44% 44% 44% 44%/50% 50% 50% 50%;
-  display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#fffaf2,#ffe3cf);color:#2a0e03;
-  filter:drop-shadow(0 5px 9px rgba(0,0,0,.45));z-index:2}
-.rosco-center.has-host .center-label strong{font-size:calc(var(--center-letter-size,58px)*.52);color:#2a0e03;text-shadow:0 1px 0 rgba(255,255,255,.7)}
-.rosco-center.has-host .center-label span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.rosco-center.has-host .center-label{flex-direction:column}
-/* Globo de diálogo: la colita apunta al mini yo, así la letra queda "dicha" por él y no flotando */
-.rosco-center.has-host .center-label::after{content:"";position:absolute;left:16%;bottom:-15%;width:24%;height:26%;
-  background:#ffe3cf;clip-path:polygon(0 0,100% 0,22% 100%)}
-.rosco-center.has-host .center-label[data-rule="CONTIENE"]::before{content:"CONTIENE";display:block;font-family:var(--disp);font-weight:800;
-  font-size:calc(var(--center-letter-size,58px)*.15);letter-spacing:.06em;line-height:1;margin-bottom:1px}
-.rosco-center.has-host .center-label[data-rule="CONTIENE"] strong{font-size:calc(var(--center-letter-size,58px)*.42)}
-/* Sombra de piso para apoyar al mini yo */
-.rosco-center.has-host::after{content:"";position:absolute;left:50%;bottom:3%;width:36%;height:6%;transform:translateX(-50%);
-  border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),transparent 70%);pointer-events:none}
-.host-sprite{z-index:1}
-/* Una sola A protagonista: la ficha actual del aro queda en contorno */
-.letter-chip.current{background:#172c3a;color:var(--coral);box-shadow:inset 0 0 0 2px var(--coral),0 0 10px rgba(255,106,61,.45)}
-/* RESPONDER deshabilitado: que se lea como "esperá", no como botón roto */
-.btn-mic:disabled{opacity:1!important;background:var(--surf)!important;color:var(--mut)!important;box-shadow:inset 0 0 0 1.5px var(--line)!important}
-
-/* definición + estado + dock */
-.question.clue-wait{visibility:hidden}
-.question-card{display:flex;flex-direction:column;gap:8px;padding:2px 0 0}
-.question-row{order:1;display:flex;justify-content:center}
-.letter{display:none}
-.question-row>div{width:100%}
-.question{font-size:16.5px;line-height:1.35;font-weight:600;text-align:center;color:#dde8e6;padding:0 6px}
-.transcript{order:2;text-align:center;color:var(--mut);font-size:12.5px;min-height:17px;margin:0}
-.question-tools{display:none}
-.answer-row{order:3;display:flex;align-items:center;background:var(--surf);border:1px solid var(--line);border-radius:15px;padding:0 6px 0 14px;height:50px}
-#textAnswer{flex:1;background:transparent;border:0;color:var(--bone);font-size:16px;height:100%;padding:0}
-#textAnswer::placeholder{color:var(--mut)}
-#textAnswer:focus-visible{outline:none}
-.answer-row:focus-within{border-color:rgba(255,106,61,.6);box-shadow:0 0 0 3px rgba(255,106,61,.15)}
-#sendTextBtn{height:38px;padding:0 15px;border-radius:11px;background:var(--surf2);color:var(--bone);font-weight:800;font-size:12.5px;letter-spacing:.03em}
-#sendTextBtn:disabled{opacity:.4}
-.controls{order:4;display:flex;flex-wrap:wrap;gap:9px}
-.btn-mic{flex:1;min-width:0;height:58px;border-radius:16px;background:linear-gradient(180deg,var(--coral),var(--coral-d));color:#2a0e03;font-family:var(--disp);font-weight:800;font-size:16px;letter-spacing:.02em;
-  box-shadow:0 6px 0 var(--coral-s),0 10px 24px rgba(255,106,61,.3);transition:transform .08s,box-shadow .08s,opacity .2s}
-.btn-mic:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 var(--coral-s)}
-.btn-mic:disabled{opacity:.35;box-shadow:0 6px 0 rgba(0,0,0,.25)}
-.btn-pass{flex:0 0 auto;width:134px;height:58px;border-radius:16px;background:var(--surf);color:var(--bone);font-family:var(--disp);font-weight:800;font-size:13.5px;letter-spacing:.02em;box-shadow:inset 0 0 0 1.5px var(--line)}
-.btn-pass:disabled{opacity:.35}
-.btn-repeat{display:none}
-.btn-repeat.recovery-visible{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border-radius:14px;background:rgba(255,194,75,.14);color:var(--amber);font-weight:800;font-size:13px;box-shadow:inset 0 0 0 1.5px rgba(255,194,75,.45)}
-.note{order:5;display:none;text-align:center;color:var(--mut);font-size:12px;line-height:1.3;margin:0}
-body.no-voice .note{display:block}
-body.no-voice .btn-mic{background:var(--surf2);color:var(--bone);box-shadow:inset 0 0 0 1.5px var(--line)}
-body.no-voice .answer-row{border-color:rgba(255,106,61,.5)}
-.note.audio-error{display:block;color:var(--amber)}
-
-/* ---------- final ---------- */
-.end{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:26px 6px;max-width:460px;width:100%;margin:0 auto}
-.end>div:first-child{font-size:11px!important;letter-spacing:.2em!important;color:var(--mut)!important;font-weight:700!important}
-#winnerText{margin:0;font-family:var(--disp);font-weight:800;font-size:38px;line-height:1;color:var(--coral)}
-#winnerSub{margin:0 0 8px;color:var(--mut);font-size:14px}
-.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
-.result-box{padding:18px 12px;background:var(--surf);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;gap:4px;align-items:center}
-.result-box>span:first-child{font-weight:800;font-size:14px}
-.result-box strong{font-family:var(--disp);font-weight:800;font-size:40px;line-height:1}
-.result-box .muted{color:var(--mut);font-size:12px}
-.end .start{margin-top:10px}
-.stat-line{margin-top:6px;font-size:12.5px;font-weight:700;color:var(--mut);letter-spacing:.02em}
-.stat-line b{font-weight:800}.stat-line .ok{color:var(--lime)}.stat-line .ko{color:var(--red)}.stat-line .ps{color:var(--amber)}
-.result-box.winner{box-shadow:inset 0 0 0 2px var(--lime)}
-.history-line{margin:2px 0 0;font-size:13px;color:var(--bone);background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
-.history-line span{color:var(--mut);font-weight:700;letter-spacing:.12em;font-size:11px;margin-right:6px}
-.review{width:100%;text-align:left;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:0 14px}
-.review summary{cursor:pointer;padding:12px 0;font-weight:800;font-size:14px;color:var(--bone);list-style:none}
-.review summary::-webkit-details-marker{display:none}
-.review summary::after{content:"▾";float:right;color:var(--mut)}
-.review[open] summary::after{content:"▴"}
-.review h3{margin:6px 0 6px;font-size:12px;letter-spacing:.14em;color:var(--mut)}
-.review ul{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:6px}
-.review li{display:flex;gap:10px;align-items:baseline;font-size:13.5px;line-height:1.3;color:#dde8e6}
-.review li b{flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;background:var(--red)}
-.review li.pend b{background:#55636b}.review li.pend span{color:#b8c7cc}
-.review li em{font-style:normal;font-weight:800;color:var(--bone)}
-.review .none{color:var(--mut);font-size:13px;margin:0 0 12px}
-
-/* ---------- toast + flash ---------- */
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);background:#122634;color:var(--bone);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:700;font-size:13px;opacity:0;pointer-events:none;z-index:100;transition:opacity .18s,transform .18s;white-space:nowrap}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.result-flash{position:fixed;inset:0;display:grid;place-items:end center;padding-bottom:calc(170px + env(safe-area-inset-bottom));pointer-events:none;opacity:0;z-index:60;transition:opacity .14s}
-.result-flash.show{opacity:1}
-.result-flash__box{background:#0e2130;border:3px solid var(--coral);padding:12px 22px;border-radius:22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);transform:scale(.92);transition:transform .14s}
-.result-flash.show .result-flash__box{transform:scale(1)}
-.result-flash__title{font-family:var(--disp);font-weight:800;font-size:28px;line-height:1}
-.result-flash__answer{margin-top:8px;font-weight:700;color:var(--mut);font-size:14px}
-.result-flash.good .result-flash__box{border-color:var(--lime)} .result-flash.good .result-flash__title{color:var(--lime)}
-.result-flash.bad .result-flash__box{border-color:var(--red)} .result-flash.bad .result-flash__title{color:var(--red)}
-.result-flash.pass .result-flash__box{border-color:var(--amber)} .result-flash.pass .result-flash__title{color:var(--amber)}
-.result-flash.timeout .result-flash__box{border-color:var(--coral)} .result-flash.timeout .result-flash__title{color:var(--coral)}
-
-/* ---------- pantallas chicas / altas ---------- */
-@media(max-height:700px){
-  .btn-mic,.btn-pass{height:52px} .answer-row{height:46px} .question{font-size:15.5px}
-}
-@media(prefers-reduced-motion:reduce){
-  .player-card.danger .rosco::before{animation:none}
-  .letter-chip,.start,.btn-mic,.toast,.result-flash,.result-flash__box{transition:none}
-}
-
-/* ---------- Game Feel v1: Juice, Tensión, Muerte Súbita, Teclado iOS y Cierre ---------- */
-.lobby-version{font-size:11px;letter-spacing:.12em;color:rgba(139,163,172,.68);font-weight:700;margin-top:-6px}
-.setup-names-row{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}
-.swap-names-btn{width:40px;height:46px;border-radius:12px;background:var(--surf2);border:1px solid var(--line);color:var(--mut);font-weight:800;font-size:16px;display:grid;place-items:center;transition:transform .15s,color .15s,border-color .15s}
-.swap-names-btn:hover,.swap-names-btn:active{color:var(--coral);border-color:rgba(255,106,61,.45);transform:rotate(180deg)}
-
-/* Transición visual de turno (hold de rosco saliente + entrada suave) */
-@keyframes cardEnter{from{opacity:.35;transform:scale(.975)}to{opacity:1;transform:scale(1)}}
-.player-card.card-enter .rosco{animation:cardEnter .22s cubic-bezier(.22,1,.36,1)}
-@keyframes chipPopOk{0%{transform:translate(-50%,-50%) scale(1)}45%{transform:translate(-50%,-50%) scale(1.38)}100%{transform:translate(-50%,-50%) scale(1)}}
-@keyframes chipShakeBad{0%,100%{transform:translate(-50%,-50%) scale(1.18)}25%{transform:translate(calc(-50% - 4px),-50%) scale(1.22)}75%{transform:translate(calc(-50% + 4px),-50%) scale(1.22)}}
-@keyframes chipPulsePass{0%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.26)}100%{transform:translate(-50%,-50%) scale(1)}}
-.letter-chip.just-correct{animation:chipPopOk .36s cubic-bezier(.22,1,.36,1);z-index:3}
-.letter-chip.just-wrong{animation:chipShakeBad .38s ease-in-out;box-shadow:0 0 14px rgba(255,85,102,.7);z-index:3}
-.letter-chip.just-pending{animation:chipPulsePass .32s ease-out;box-shadow:0 0 12px rgba(255,194,75,.6);z-index:3}
-.letter-chip.climax-glow{transform:translate(-50%,-50%) scale(1.22);box-shadow:0 0 18px rgba(55,217,138,.95);z-index:4}
-
-/* Globo repetible durante ANSWERING */
-.rosco-center.has-host .center-label.can-repeat{cursor:pointer;pointer-events:auto;transition:transform .12s,filter .12s}
-.rosco-center.has-host .center-label.can-repeat:active{transform:scale(.93)}
-.rosco-center.has-host .center-label .repeat-badge{position:absolute;bottom:6%;right:8%;font-size:11px;line-height:1;opacity:0;transition:opacity .15s;pointer-events:none}
-.rosco-center.has-host .center-label.can-repeat .repeat-badge{opacity:.72}
-.rosco-center.has-host .center-label.replaying{box-shadow:0 0 0 3px var(--coral)}
-
-/* Transición suave de la definición al revelarse */
-.question{transition:opacity .18s ease,transform .18s ease}
-.question.clue-wait{visibility:hidden;opacity:0;transform:translateY(4px)}
-
-/* Estado vivo de ESCUCHANDO en el botón de micrófono */
-@keyframes micPulse{0%,100%{box-shadow:0 4px 0 #0f6b40,0 0 0 0 rgba(55,217,138,.55),0 10px 24px rgba(55,217,138,.28)}50%{box-shadow:0 4px 0 #0f6b40,0 0 0 8px rgba(55,217,138,0),0 10px 28px rgba(55,217,138,.45)}}
-.btn-mic.is-listening{background:linear-gradient(180deg,#37d98a,#20b46b)!important;color:#042416!important;animation:micPulse 1.15s ease-in-out infinite}
-.transcript.is-interim{color:var(--bone);font-weight:700;font-size:13.5px}
-
-/* Racha y Match Point */
-.match-point-banner{text-align:center;font-size:11.5px;font-weight:800;letter-spacing:.04em;color:var(--amber);background:rgba(255,194,75,.11);border:1px solid rgba(255,194,75,.32);border-radius:999px;padding:4px 12px;margin:0 auto;max-width:100%}
-.hit-streak{color:var(--amber)}
-
-/* Muerte Súbita: anillo de 15s + tanda de penales */
-.game.sudden .rosco::before{display:block;--ringc:var(--amber);filter:drop-shadow(0 0 10px rgba(255,194,75,.45))}
-.game.sudden .player-card.danger{--ringc:var(--red)}
-.sudden-strip{display:none;align-items:center;justify-content:center;gap:14px;padding:5px 12px;border-radius:12px;background:rgba(255,194,75,.08);border:1px solid rgba(255,194,75,.25);font-size:12px;font-weight:800}
-.game.sudden .sudden-strip{display:flex}
-.sudden-dots{display:inline-flex;gap:4px;align-items:center;margin-left:5px}
-.sudden-dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.16);display:inline-block}
-.sudden-dot.ok{background:var(--lime);box-shadow:0 0 6px rgba(55,217,138,.6)}
-.sudden-dot.ko{background:var(--red)}
-.sudden-dot.now{box-shadow:0 0 0 2px var(--coral)}
-
-/* Modo compacto automático cuando se abre el teclado virtual en iPhone/móvil */
-body.kb-open .top{display:none}
-body.kb-open .status .scoreline{padding:0}
-body.kb-open .score{padding:5px 10px;border-radius:11px}
-body.kb-open .boards{flex:0 0 auto;min-height:0;padding:2px 0}
-body.kb-open .rosco{width:84px!important;height:84px!important}
-body.kb-open .rosco::before,body.kb-open .letter-chip,body.kb-open .host-sprite,body.kb-open .rosco-center.has-host::after{display:none!important}
-body.kb-open .rosco-center{inset:0!important;background:linear-gradient(180deg,#fffaf2,#ffe3cf)!important}
-body.kb-open .rosco-center.has-host .center-label{position:static!important;width:100%!important;height:100%!important;border-radius:50%!important;filter:none!important}
-body.kb-open .rosco-center.has-host .center-label::after{display:none!important}
-body.kb-open .rosco-center.has-host .center-label strong{font-size:32px!important}
-body.kb-open .rosco-center.has-host .center-label[data-rule="CONTIENE"]::before{font-size:9px!important}
-body.kb-open .question{min-height:0!important;font-size:15.5px;line-height:1.3}
-body.kb-open .controls{display:none}
-
-/* Pantalla final: mini-tira visual de 25 letras + confeti liviano */
-.mini-rosco-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:8px;max-width:190px}
-.mini-dot{width:11px;height:11px;border-radius:50%;font-size:7px;font-weight:800;display:grid;place-items:center;color:rgba(0,0,0,.72);background:#263b4a}
-.mini-dot.correct{background:var(--lime)}
-.mini-dot.wrong{background:var(--red);color:#fff}
-.mini-dot.pending,.mini-dot.todo{background:var(--amber)}
-.confetti-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:95}
-@keyframes confettiFall{0%{transform:translate3d(var(--cx,0),-10vh,0) rotate(0deg);opacity:1}100%{transform:translate3d(calc(var(--cx,0) + var(--dx,20px)),105vh,0) rotate(620deg);opacity:0}}
-.confetti-piece{position:absolute;top:0;width:9px;height:14px;border-radius:2px;animation:confettiFall var(--dur,2.2s) cubic-bezier(.2,.7,.4,1) forwards}
-
-@media(prefers-reduced-motion:reduce){
-  .player-card.card-enter .rosco,.letter-chip.just-correct,.letter-chip.just-wrong,.letter-chip.just-pending,.btn-mic.is-listening,.confetti-piece{animation:none!important}
-}
-
-</style>
+<link rel="stylesheet" href="styles.css?v=2" />
 </head>
 <body>
 <div class="app">
-  <div class="top"><div class="game-brand">MAMBAPALABRA</div>
+  <header class="top">
+    <div class="game-brand">
+      <span class="brand-tile" aria-hidden="true"><img src="_cdn/static/31362222-7018-42b4-aa8d-7554039935b4-mambapalabra-monograma-final.png" width="26" height="26" alt="" /></span>
+      <span>MAMBAPALABRA</span>
+    </div>
     <div class="top-actions">
       <span id="voiceStatus" class="voice-status">🎙 Conductor</span>
-      <button id="pauseGame" class="top-pause" type="button" aria-pressed="false" hidden>Ⅱ</button>
+      <button id="pauseGame" class="top-pause" type="button" aria-pressed="false" aria-label="Pausar partida" hidden>Ⅱ</button>
       <details class="options-menu-wrap">
-        <summary aria-label="Opciones" title="Opciones">•••</summary>
+        <summary aria-label="Opciones" title="Opciones">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </summary>
         <div class="options-menu">
-          <button id="soundBtn" aria-pressed="true">Voz ON</button>
-          <button id="spicyBtn" aria-pressed="true">🌶 Conductor: Picante</button>
-          <button id="musicBtn" aria-pressed="false">♫ OFF</button>
-          <button id="fxBtn" aria-pressed="true">🎵 FX ON</button>
-          <button id="restartBtn" class="btn-restart" aria-label="Reiniciar partida">↻ Reiniciar</button>
+          <button id="soundBtn" type="button" aria-pressed="true">Voz ON</button>
+          <button id="spicyBtn" type="button" aria-pressed="true">🌶 Conductor: Picante</button>
+          <button id="musicBtn" type="button" aria-pressed="false">♫ OFF</button>
+          <button id="fxBtn" type="button" aria-pressed="true">🎵 FX ON</button>
+          <button id="restartBtn" type="button" class="btn-restart" aria-label="Reiniciar partida">↻ Reiniciar</button>
+          <button id="backToLobbyMenuBtn" type="button" class="btn-lobby-back">← Volver al lobby</button>
         </div>
       </details>
     </div>
-  </div>
+  </header>
 
   <section id="lobby" class="card lobby">
-<div class="lobby-logo"><img src="_cdn/static/31362222-7018-42b4-aa8d-7554039935b4-mambapalabra-monograma-final.png" width="72" height="72" alt="Logo M"><h1>MAMBAPALABRA</h1></div>
-<p role="status">El rosco de a dos</p>
-<div class="local-section"><h2>Juego local</h2><p>Dos jugadores en este dispositivo</p>
-    <div class="setup-grid">
-      <div class="setup-names-row">
-        <div class="setup-field">
-          <label for="name1">EMPIEZA (J1)</label>
-          <input id="name1" maxlength="18" value="Mamba" placeholder="Jugador 1">
-        </div>
-        <button id="swapNamesBtn" class="swap-names-btn" type="button" aria-label="Invertir quién empieza" title="Invertir quién empieza">⇄</button>
-        <div class="setup-field">
-          <label for="name2">JUGADOR 2</label>
-          <input id="name2" maxlength="18" value="Facu" placeholder="Jugador 2">
-        </div>
+    <div class="lobby-header">
+      <div class="lobby-monogram">
+        <img src="_cdn/static/31362222-7018-42b4-aa8d-7554039935b4-mambapalabra-monograma-final.png" width="38" height="38" alt="Logo Mambapalabra">
       </div>
-      <div class="setup-field timer-field">
-        <label for="timerSelect">TIEMPO POR JUGADOR</label>
-        <select id="timerSelect">
-          <option value="120">120 segundos</option>
-          <option value="150" selected>150 segundos</option>
-          <option value="180">180 segundos</option>
-          <option value="200">200 segundos</option>
-        </select>
+      <div class="lobby-title-block">
+        <h1>MAMBAPALABRA</h1>
+        <p class="lobby-subtitle" role="status">El rosco en mesa · 522 definiciones</p>
       </div>
     </div>
 
-    
-    <button id="startBtn" class="start">Jugar local</button>
-    <div class="start-av-hint" hidden></div>
-    </div>
-    <div class="online-section"><h2>Online</h2><p>Partidas con dos dispositivos</p>
-    <div class="online-actions">
-      <button id="createOnlineBtn" type="button">Crear sala</button>
-      <button id="showJoinBtn" type="button">Unirme a una sala</button>
-    </div>
-    <button id="resumeOnlineBtn" type="button" hidden>Recuperar partida online</button>
-    <div id="onlinePanel" class="online-card" hidden>
-      <div class="online-top"><strong>TU SALA</strong><span id="onlineLive" class="online-live">ONLINE</span></div>
-      <label for="onlineName">TU NOMBRE</label>
-      <input id="onlineName" maxlength="18" placeholder="Tu nombre">
-      <div id="joinRow" class="online-row" hidden>
-        <input id="roomCodeInput" maxlength="6" placeholder="CÓDIGO">
-        <button id="joinOnlineBtn" type="button">ENTRAR</button>
+    <article id="dailyCard" class="daily-card">
+      <div class="daily-card-head">
+        <h2>Desafío del Día</h2>
+        <div class="daily-badges">
+          <span id="dailyDateBadge" class="stamp-pill">HOY</span>
+          <span id="dailyStreakBadge" class="stamp-pill streak" hidden></span>
+        </div>
       </div>
-      <div id="roomInfo" class="online-badge" hidden>
-        Sala <span id="roomCode" class="online-code"></span>
-        <div class="invite-actions"><button id="shareRoomBtn" type="button">Compartir enlace</button><button id="copyRoomLinkBtn" type="button">Copiar enlace</button><button id="copyRoomCodeBtn" type="button">Copiar código</button></div>
-        <label for="roomInviteLink" class="invite-link-label">Enlace de invitación</label><input id="roomInviteLink" readonly aria-label="Enlace de invitación">
-        <div id="roomStatus" class="online-note">Esperando al rival…</div>
+      <p id="dailyStatusText" class="daily-status">Mismo rosco de 25 letras para todos · 150 s · Sin comodines.</p>
+      <div class="daily-actions">
+        <button id="dailyStartBtn" class="btn-primary-sm" type="button">JUGAR HOY</button>
+        <button id="dailyShareBtn" class="btn-primary-sm" type="button" hidden>COMPARTIR RESULTADO</button>
+        <button id="dailyReviewBtn" class="btn-secondary-sm" type="button" hidden>VER REPASO</button>
       </div>
-      <div id="onlineError" class="online-note" role="status"></div>
-    </div></div>
+    </article>
+
+    <div class="mode-deck">
+      <div class="mode-tabs" role="tablist" aria-label="Modos de juego">
+        <button class="mode-tab" type="button" role="tab" data-mode-tab="local" aria-controls="tabLocal" aria-selected="true">1 vs 1 Local</button>
+        <button class="mode-tab" type="button" role="tab" data-mode-tab="online" aria-controls="tabOnline" aria-selected="false">Online</button>
+        <button class="mode-tab" type="button" role="tab" data-mode-tab="solo" aria-controls="tabSolo" aria-selected="false">Solo Libre</button>
+      </div>
+
+      <div id="tabLocal" class="tab-panel" role="tabpanel">
+        <div class="setup-grid">
+          <div class="setup-names-row">
+            <div class="setup-field">
+              <label for="name1">EMPIEZA (J1)</label>
+              <input id="name1" maxlength="18" value="Mamba" placeholder="Jugador 1">
+            </div>
+            <button id="swapNamesBtn" class="swap-names-btn" type="button" aria-label="Invertir quién empieza" title="Invertir quién empieza">⇄</button>
+            <div class="setup-field">
+              <label for="name2">JUGADOR 2</label>
+              <input id="name2" maxlength="18" value="Facu" placeholder="Jugador 2">
+            </div>
+          </div>
+
+          <div id="localFormatGroup" class="format-group" role="group" aria-label="Formato de rosco local">
+            <button type="button" class="format-opt" data-format="classic" aria-pressed="true"><strong>Clásico</strong><span>25 letras</span></button>
+            <button type="button" class="format-opt" data-format="blitz" aria-pressed="false"><strong>Relámpago</strong><span>10 letras · 60 s</span></button>
+          </div>
+
+          <div id="localTimerWrap" class="setup-field timer-field">
+            <label for="timerSelect">TIEMPO POR JUGADOR</label>
+            <select id="timerSelect">
+              <option value="120">120 segundos</option>
+              <option value="150" selected>150 segundos</option>
+              <option value="180">180 segundos</option>
+              <option value="200">200 segundos</option>
+            </select>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-copy">
+              <strong>Comodines tácticos</strong>
+              <span>1 Pista + 1 Cambiar por jugador</span>
+            </div>
+            <button id="localLifelinesToggle" class="switch-btn" type="button" role="switch" aria-checked="true" aria-label="Activar comodines en 1 vs 1 local"></button>
+          </div>
+        </div>
+
+        <button id="startBtn" class="start" type="button">JUGAR LOCAL</button>
+        <div class="start-av-hint" hidden></div>
+      </div>
+
+      <div id="tabOnline" class="tab-panel" role="tabpanel" hidden>
+        <div class="setup-grid">
+          <div id="onlineFormatGroup" class="format-group" role="group" aria-label="Formato de sala online">
+            <button type="button" class="format-opt" data-format="classic" aria-pressed="true"><strong>Clásico</strong><span>25 letras</span></button>
+            <button type="button" class="format-opt" data-format="blitz" aria-pressed="false"><strong>Relámpago</strong><span>10 letras · 60 s</span></button>
+          </div>
+
+          <div id="onlineTimerWrap" class="setup-field timer-field">
+            <label for="onlineTimerSelect">TIEMPO POR JUGADOR</label>
+            <select id="onlineTimerSelect">
+              <option value="120">120 segundos</option>
+              <option value="150" selected>150 segundos</option>
+              <option value="180">180 segundos</option>
+              <option value="200">200 segundos</option>
+            </select>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-copy">
+              <strong>Comodines en la sala</strong>
+              <span>1 Pista + 1 Cambiar por jugador</span>
+            </div>
+            <button id="onlineLifelinesToggle" class="switch-btn" type="button" role="switch" aria-checked="true" aria-label="Activar comodines en sala online"></button>
+          </div>
+        </div>
+
+        <div class="online-actions">
+          <button id="createOnlineBtn" type="button">Crear sala</button>
+          <button id="showJoinBtn" type="button">Unirme a una sala</button>
+        </div>
+        <button id="resumeOnlineBtn" type="button" hidden>Recuperar partida online</button>
+        <div id="onlinePanel" class="online-card" hidden>
+          <div class="online-top"><strong>TU SALA</strong><span id="onlineLive" class="online-live">ONLINE</span></div>
+          <label for="onlineName">TU NOMBRE</label>
+          <input id="onlineName" maxlength="18" placeholder="Tu nombre">
+          <div id="joinRow" class="online-row" hidden>
+            <input id="roomCodeInput" maxlength="6" placeholder="CÓDIGO">
+            <button id="joinOnlineBtn" type="button">ENTRAR</button>
+          </div>
+          <div id="roomInfo" class="online-badge" hidden>
+            Sala <span id="roomCode" class="online-code"></span>
+            <div class="invite-actions"><button id="shareRoomBtn" type="button">Compartir enlace</button><button id="copyRoomLinkBtn" type="button">Copiar enlace</button><button id="copyRoomCodeBtn" type="button">Copiar código</button></div>
+            <label for="roomInviteLink" class="invite-link-label">Enlace de invitación</label><input id="roomInviteLink" readonly aria-label="Enlace de invitación">
+            <div id="roomStatus" class="online-note">Esperando al rival…</div>
+          </div>
+          <div id="onlineError" class="online-note" role="status"></div>
+        </div>
+      </div>
+
+      <div id="tabSolo" class="tab-panel" role="tabpanel" hidden>
+        <div class="setup-grid">
+          <div class="setup-field timer-field">
+            <label for="soloName">TU NOMBRE</label>
+            <input id="soloName" maxlength="18" value="Facu" placeholder="Tu nombre">
+          </div>
+
+          <div id="soloFormatGroup" class="format-group" role="group" aria-label="Formato de rosco solo">
+            <button type="button" class="format-opt" data-format="classic" aria-pressed="true"><strong>Clásico</strong><span>25 letras</span></button>
+            <button type="button" class="format-opt" data-format="blitz" aria-pressed="false"><strong>Relámpago</strong><span>10 letras · 60 s</span></button>
+          </div>
+
+          <div id="soloTimerWrap" class="setup-field timer-field">
+            <label for="soloTimerSelect">TIEMPO</label>
+            <select id="soloTimerSelect">
+              <option value="120">120 segundos</option>
+              <option value="150" selected>150 segundos</option>
+              <option value="180">180 segundos</option>
+              <option value="200">200 segundos</option>
+            </select>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-copy">
+              <strong>Comodines tácticos</strong>
+              <span>1 Pista + 1 Cambiar</span>
+            </div>
+            <button id="soloLifelinesToggle" class="switch-btn" type="button" role="switch" aria-checked="true" aria-label="Activar comodines en modo solo"></button>
+          </div>
+        </div>
+
+        <p id="soloRecordLine" class="solo-record-line">Todavía sin récord en este formato</p>
+        <button id="soloStartBtn" class="start" type="button">JUGAR SOLO</button>
+      </div>
+    </div>
   </section>
 
   <div id="startCountdown" class="start-countdown" role="status" aria-live="assertive" aria-label="Cuenta regresiva" hidden></div>
   <main id="game" class="game" hidden>
     <section class="card status">
-      <div>
+      <div class="status-meta-bar">
         <div id="activeName" class="active-name" aria-live="polite">Mamba</div>
         <div id="activeMeta" class="active-meta">Turno actual</div>
       </div>
       <div class="scoreline">
         <div class="score">
           <span id="scoreName1" class="player-label">Mamba</span>
-          <strong class="hits"><span class="hit-good">✓ <span id="scoreMamba">0</span></span><span class="hit-bad">✕ <span id="wrongMamba">0</span></span><span id="streak1" class="hit-streak" hidden></span></strong>
-          <div id="timer1" class="timer">02:30</div>
+          <div class="score-metrics">
+            <strong class="hits"><span class="hit-good">✓ <span id="scoreMamba">0</span></span><span class="hit-bad">✕ <span id="wrongMamba">0</span></span><span id="streak1" class="hit-streak" hidden></span></strong>
+            <div id="timer1" class="timer">02:30</div>
+          </div>
         </div>
         <div class="score">
           <span id="scoreName2" class="player-label">Facu</span>
-          <strong class="hits"><span class="hit-good">✓ <span id="scoreFacu">0</span></span><span class="hit-bad">✕ <span id="wrongFacu">0</span></span><span id="streak2" class="hit-streak" hidden></span></strong>
-          <div id="timer2" class="timer">02:30</div>
+          <div class="score-metrics">
+            <strong class="hits"><span class="hit-good">✓ <span id="scoreFacu">0</span></span><span class="hit-bad">✕ <span id="wrongFacu">0</span></span><span id="streak2" class="hit-streak" hidden></span></strong>
+            <div id="timer2" class="timer">02:30</div>
+          </div>
         </div>
+      </div>
+      <div id="rivalStripWrap" class="rival-strip-wrap" aria-label="Progreso del rival">
+        <span id="rivalStripLabel" class="rival-strip-label">FACU</span>
+        <div id="rivalStripDots" class="rival-strip-dots" aria-hidden="true"></div>
       </div>
       <div id="suddenStrip" class="sudden-strip" aria-live="polite"></div>
       <div id="matchPointBanner" class="match-point-banner" hidden></div>
@@ -450,14 +250,14 @@ body.kb-open .controls{display:none}
       <article id="cardMamba" class="card player-card active">
         <div class="player-head"><h2 id="boardName1">Mamba</h2><div id="statsMamba" class="mini">0 bien · 0 mal · 0 pendientes</div></div>
         <div id="roscoMamba" class="rosco">
-          <div class="rosco-center has-host"><div class="host-sprite" aria-hidden="true"></div><div class="center-label" role="button" tabindex="0" aria-label="Repetir definición"><strong id="centerMamba">A</strong><span id="centerName1">MAMBA</span><i class="repeat-badge" aria-hidden="true">🔊</i></div></div>
+          <div class="rosco-center has-host"><div class="host-sprite" aria-hidden="true"></div><div class="center-label" role="button" tabindex="0" aria-label="Repetir definición"><strong id="centerMamba">A</strong><span id="centerName1">MAMBA</span><i class="repeat-badge" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></i></div></div>
         </div>
       </article>
 
       <article id="cardFacu" class="card player-card">
         <div class="player-head"><h2 id="boardName2">Facu</h2><div id="statsFacu" class="mini">0 bien · 0 mal · 0 pendientes</div></div>
         <div id="roscoFacu" class="rosco">
-          <div class="rosco-center has-host"><div class="host-sprite" aria-hidden="true"></div><div class="center-label" role="button" tabindex="0" aria-label="Repetir definición"><strong id="centerFacu">A</strong><span id="centerName2">FACU</span><i class="repeat-badge" aria-hidden="true">🔊</i></div></div>
+          <div class="rosco-center has-host"><div class="host-sprite" aria-hidden="true"></div><div class="center-label" role="button" tabindex="0" aria-label="Repetir definición"><strong id="centerFacu">A</strong><span id="centerName2">FACU</span><i class="repeat-badge" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></i></div></div>
         </div>
       </article>
 
@@ -466,40 +266,62 @@ body.kb-open .controls{display:none}
 
     <section class="card question-card">
       <div id="transcript" class="transcript" role="status">Esperando respuesta…</div>
+      <div id="lifelineBar" class="lifeline-bar" hidden>
+        <button id="hintBtn" class="lifeline-pill" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+          <span>PISTA (<span id="hintCount">1</span>)</span>
+        </button>
+        <button id="swapBtn" class="lifeline-pill" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span>CAMBIAR (<span id="swapCount">1</span>)</span>
+        </button>
+      </div>
+
       <div class="controls b1-actions">
-        <button id="micBtn" class="btn-mic">RESPONDER</button>
-        <button id="passBtn" class="btn-pass">PASAPALABRA</button>
-        <button id="repeatBtn" class="btn-repeat" hidden>🔊 REPETIR</button>
+        <button id="micBtn" class="btn-mic" type="button">RESPONDER</button>
+        <button id="passBtn" class="btn-pass" type="button">PASAPALABRA</button>
+        <button id="repeatBtn" class="btn-repeat" type="button" hidden>🔊 REPETIR</button>
       </div>
 
       <div class="question-row">
         <div id="currentLetter" class="letter" hidden>A</div>
-        <div>
-          <div id="questionText" class="question"></div>
-
+        <div class="question-box">
+          <div class="question-inner">
+            <div id="questionText" class="question"></div>
+            <div id="hintLine" class="hint-line" hidden></div>
+          </div>
         </div>
       </div>
 
       <div class="question-tools" hidden><span id="readingHint">Escuchá y respondé</span><button id="railRepeat" class="rail-repeat" type="button">↻ <span>REPETIR</span></button></div>
       <div class="answer-row">
         <input id="textAnswer" autocomplete="off" autocapitalize="none" placeholder="O escribí la respuesta…" />
-        <button id="sendTextBtn">ENVIAR</button>
+        <button id="sendTextBtn" type="button">ENVIAR</button>
       </div>
       <div id="voiceNote" class="note">Para mejor funcionamiento: abrí el sitio desde Safari mediante HTTPS.</div>
     </section>
   </main>
 
   <section id="endScreen" class="card end" hidden>
-    <div style="color:var(--accent);font-weight:900;letter-spacing:.14em;font-size:.72rem">RESULTADO FINAL</div>
-    <h2 id="winnerText"></h2>
-    <p id="winnerSub"></p>
+    <div class="end-header">
+      <h2 id="winnerText"></h2>
+      <p id="winnerSub"></p>
+      <span id="endBadge" class="end-badge">RESULTADO FINAL</span>
+    </div>
+    <div id="medalsRow" class="medals-row" hidden></div>
     <div class="result-grid">
       <div class="result-box"><span id="finalName1">Mamba</span><strong id="finalMamba">0</strong><span class="muted">aciertos</span><span id="finalStats1" class="stat-line"></span><div id="finalRosco1" class="mini-rosco-strip" aria-hidden="true"></div></div>
       <div class="result-box"><span id="finalName2">Facu</span><strong id="finalFacu">0</strong><span class="muted">aciertos</span><span id="finalStats2" class="stat-line"></span><div id="finalRosco2" class="mini-rosco-strip" aria-hidden="true"></div></div>
     </div>
     <p id="historyLine" class="history-line" hidden></p>
     <details id="reviewBox" class="review"><summary>Ver las que no salieron</summary><div id="reviewList"></div></details>
-    <button id="playAgainBtn" class="start">JUGAR DE NUEVO</button>
+    <div class="end-actions">
+      <button id="playAgainBtn" class="start" type="button">JUGAR DE NUEVO</button>
+      <div class="end-actions-row">
+        <button id="shareResultBtn" class="btn-secondary-sm" type="button">COMPARTIR</button>
+        <button id="backToLobbyBtn" class="btn-secondary-sm" type="button">VOLVER AL LOBBY</button>
+      </div>
+    </div>
   </section>
 </div>
 <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
@@ -507,6 +329,7 @@ body.kb-open .controls{display:none}
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+<script src="game-modes.js?v=2"></script>
 <script>
 (() => {
 "use strict";
