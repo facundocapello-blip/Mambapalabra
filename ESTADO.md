@@ -3,18 +3,19 @@
 ## Continuidad (bloque de traspaso — se reescribe en cada sesión, ver `docs/PROTOCOLO-IA.md`)
 - Actualizado: 2026-12-01 · por: Antigravity
 - Carpeta oficial: `C:\Users\fcapello\work\proyectos\mambapalabra`
-- Rama de trabajo: `feature/mesa-portena-v2` (nacida de `production` `85e37b7`; lista para revisión de Facu antes de mergear a `production`)
-- Publicado: https://facundocapello-blip.github.io/Mambapalabra/ · commit desplegado `85e37b7` · rama `production` sin tocar
+- Rama de trabajo: `production` · Base anterior estable: `85e37b7`
+- Publicado: https://facundocapello-blip.github.io/Mambapalabra/ · versión `B1.13.2-MESA-V2` (rediseño *Mesa de Juego Porteña* + 4 mecánicas nuevas)
 - Estable / rollback: tag `estable-20261130` (`a5e6cbe`)
 - En curso: nadie
-- Próxima tarea recomendada: Revisar visual y jugablemente la rama `feature/mesa-portena-v2` en navegador local/iPhone y, si Facu aprueba, mergear a `production`, pushear y verificar en vivo con `?v=2`.
+- Próxima tarea recomendada: Probar Mambapalabra v2 en iPhone real (audio al primer toque en Desafío del Día / Local / Solo, teclado virtual compacto y compartir por WhatsApp; checklist en `~/work/mambapalabra-prueba-iphone.md`).
 - Ramas remotas abiertas: `feature/b113-rosco-audio-ux`, `main`, `qa/b112-guest-voice-handoff`, `rediseno-rosco-centro`, `staging/game-feel-v1`
 - Ramas archivadas el 2026-11-30 (tag `archivo/<rama>`): ninguna.
-- Decisiones cerradas (no revertir): Se publica desde `production` (rama por defecto en GitHub desde 2026-11-30). `main` no tiene el juego: no publicar desde ahí. Modo Online **activo** (aprobado). Rosco de **25 letras** sin K ni W (aprobado). 522 definiciones en el juego. No mover ni renombrar `fish-bank/`, `fish-audio/`, `new-audio/`.
+- Decisiones cerradas (no revertir): Se publica desde `production` (rama por defecto en GitHub desde 2026-11-30). `main` no tiene el juego: no publicar desde ahí. Modo Online **activo** (aprobado). Rosco de **25 letras** sin K ni W (aprobado). 522 definiciones en el juego. No mover ni renombrar `fish-bank/`, `fish-audio/`, `new-audio/`. Identidad visual **Mesa de Juego Porteña** (`DESIGN.md`, aprobada 2026-12-01).
 
-Actualizado: 2026-11-29
+Actualizado: 2026-12-01
 
 ## Publicado
+- 01/12: **Mambapalabra v2 — "Mesa de Juego Porteña" (`B1.13.2-MESA-V2`)**: rediseño visual completo a mesa lino cálida con fichas troqueladas (`styles.css`, `DESIGN.md`), extracción del módulo puro testeado `game-modes.js` (15 tests con `node --test`) y 4 mecánicas nuevas: (1) **Desafío del Día** determinístico por fecha local con bloqueo diario, repaso, racha (`mamba:daily:v1`) y **Solo Libre** con récord personal (`mamba:soloRecords:v1`); (2) **Mini-Rosco Relámpago** de 10 letras · 60 s en Solo, 1v1 Local y 1v1 Online (con Muerte Súbita de 15 s); (3) **Comodines tácticos opcionales** (`PISTA` sin frenar reloj + `CAMBIAR` definición con audio); (4) **Carrera 1v1 en vivo** (tira horizontal del rival en la planilla), **Medallas post-partida** (hasta 3) y botón **Compartir** para WhatsApp sin spoilers. Suma ocultamiento de definición en Pausa y botón "Volver al lobby".
 - 29/11: mejoras de jugabilidad, ritmo y sonido conservando el diseño original (`B1.13.1-UX1-GF1`): hold visual de ~0,5 s del rosco saliente al fallar/pasapalabra, Mini-Yo con `explain` al leer y `think` con ≤ 30 s, Conductor Picante (75% Pasapalabra / 25% Diushhbag en el 1º, Cagón desde el 2º) con selector Picante/Clásico en `•••`, Muerte Súbita con reloj de 15 s por pregunta y tira de penales, FX ascendentes por racha + tick ≤ 10 s + vibración háptica, botón `● ESCUCHANDO` cancelable con un toque, globo central tocable (`🔊`) para repetir definición sin frenar reloj, modo compacto automático con teclado virtual en iOS, Match Point, clímax de 1,2 s con mini-roscos en el final, botón `⇄` en el lobby y alternancia de quién empieza en revancha.
 - 16/11: pausa entre la letra y la definición acortada a ~0,25 s en 472 clips `qNNNN` (antes mediana 0,53 s, máx. 1 s). Corte por frames MP3 sin recomprimir; mismos nombres de archivo, hashes actualizados. Globo de la letra dentro del círculo, con colita hacia el mini yo.
 - 17/11: tiempos más ágiles (voz acepta la respuesta correcta al instante y corta a ~1 s de silencio; intro de la 1ª partida sin doble presentación; cuenta 3-2-1 más corta; voz del conductor a velocidad normal). Mini yo con bordes limpios (`static/faca-sprite.webp`, 2x). Un solo aviso al responder, debajo del rosco. Lobby sin texto de versión y Online destacado. Final con ✓/✗/pendientes, lista de las que no salieron e historial local por pareja de nombres.
@@ -32,7 +33,7 @@ Actualizado: 2026-11-29
 - Probar en iPhone real: checklist en `~/work/mambapalabra-prueba-iphone.md`.
 - Rosco de 25 letras: K y W sacadas del juego el 16/11/2026 (quedan en el banco, no se sortean). Restaurar en `LETTERS` de `index.html` si se quieren de vuelta.
 - PWA: falta service worker para que sea instalable y funcione offline. El manifest ya está.
-- Accesibilidad: los `letter-chip` del rosco son `<div>` sin `role` ni `aria-label`; un lector de pantalla no sigue el progreso.
+- Verificar: `node --test tests/game-modes.test.mjs` (15 tests) y `powershell -NoProfile -File qa/smoke.ps1`.
 
 ## Trampas
 - GitHub Pages cachea 10 minutos: usar `?v=N` antes de decir que algo no se publicó.

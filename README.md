@@ -1,7 +1,6 @@
 # Mambapalabra
 
-Juego del rosco para dos jugadores, en un solo dispositivo. 522 definiciones con voz
-generada (Fish Audio). Sin backend: todo corre en el navegador.
+Juego del rosco para jugar solo (Desafío del Día o Solo Libre), 1 vs 1 local o 1 vs 1 Online, en formato Clásico (25 letras) o Relámpago (10 letras · 60 s). 522 definiciones con voz generada (Fish Audio). Sin build step: todo corre estático en el navegador.
 
 **En vivo:** https://facundocapello-blip.github.io/Mambapalabra/
 
@@ -26,7 +25,11 @@ El deploy tarda entre 30 y 60 segundos. Verificar siempre en vivo:
 
 | Archivo | Qué es |
 |---|---|
-| `index.html` | El juego entero: HTML, CSS y JS en un solo archivo (~380 KB). |
+| `index.html` | HTML, motor de juego, audio, voz y sincronización Online (`B1.13.2-MESA-V2`). |
+| `styles.css` | Hoja de estilos del sistema visual *Mesa de Juego Porteña*. |
+| `game-modes.js` | Módulo UMD puro (navegador + Node) con Desafío del Día, Relámpago, Pista/Cambiar, medallas, texto WhatsApp y persistencia. |
+| `tests/game-modes.test.mjs` | Suite unitaria (`node --test tests/game-modes.test.mjs`). |
+| `DESIGN.md` | Documentación del sistema de diseño, paleta, tipografía y proveniencia de assets. |
 | `fish-bank/` | 522 clips de pregunta (`q0001.mp3`…) y 522 de respuesta (`w0001.mp3`…). |
 | `fish-audio/` | Clips fijos: intros, correcto, incorrecto, muerte súbita. |
 | `new-audio/` | Voz anterior y clips de desbloqueo de audio. |
@@ -46,7 +49,6 @@ El deploy tarda entre 30 y 60 segundos. Verificar siempre en vivo:
 
 ## Cómo se verifica
 
-1. El lobby carga y el subtítulo dice la versión (`B1.13.1-UX1 · RC6`).
-2. "Jugar local" arranca la partida y suena la voz.
-3. Consola sin errores.
-4. Los assets clave responden 200.
+1. Tests unitarios: `node --test tests/game-modes.test.mjs`.
+2. Smoke check: `powershell -NoProfile -File qa/smoke.ps1` (HTTP 200, build `B1.13` y assets contra `ASSETS_SHA256.json`).
+3. En vivo (`?v=2`): carga el lobby *Mesa de Juego Porteña*, "Jugar local" / "Desafío del Día" arrancan y suenan, consola sin errores.
