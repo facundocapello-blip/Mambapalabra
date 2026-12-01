@@ -1,13 +1,13 @@
 # ESTADO — Mambapalabra
 
 ## Continuidad (bloque de traspaso — se reescribe en cada sesión, ver `docs/PROTOCOLO-IA.md`)
-- Actualizado: 2026-12-01 · por: Antigravity (ejecución de plan v2)
+- Actualizado: 2026-12-01 · por: Antigravity
 - Carpeta oficial: `C:\Users\fcapello\work\proyectos\mambapalabra`
-- Rama de trabajo: `feature/mesa-portena-v2` (desde `production` `85e37b7`)
+- Rama de trabajo: `feature/mesa-portena-v2` (nacida de `production` `85e37b7`; lista para revisión de Facu antes de mergear a `production`)
 - Publicado: https://facundocapello-blip.github.io/Mambapalabra/ · commit desplegado `85e37b7` · rama `production` sin tocar
 - Estable / rollback: tag `estable-20261130` (`a5e6cbe`)
-- En curso: Antigravity · Rediseño Mesa de Juego Porteña + 4 mecánicas nuevas (rama `feature/mesa-portena-v2`)
-- Próxima tarea recomendada: Probar en iPhone real (checklist `~/work/mambapalabra-prueba-iphone.md`).
+- En curso: nadie
+- Próxima tarea recomendada: Revisar visual y jugablemente la rama `feature/mesa-portena-v2` en navegador local/iPhone y, si Facu aprueba, mergear a `production`, pushear y verificar en vivo con `?v=2`.
 - Ramas remotas abiertas: `feature/b113-rosco-audio-ux`, `main`, `qa/b112-guest-voice-handoff`, `rediseno-rosco-centro`, `staging/game-feel-v1`
 - Ramas archivadas el 2026-11-30 (tag `archivo/<rama>`): ninguna.
 - Decisiones cerradas (no revertir): Se publica desde `production` (rama por defecto en GitHub desde 2026-11-30). `main` no tiene el juego: no publicar desde ahí. Modo Online **activo** (aprobado). Rosco de **25 letras** sin K ni W (aprobado). 522 definiciones en el juego. No mover ni renombrar `fish-bank/`, `fish-audio/`, `new-audio/`.

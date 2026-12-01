@@ -161,6 +161,7 @@ input, select {
 .brand-tile img {
   width: 26px;
   height: 26px;
+  border-radius: 5px;
   object-fit: contain;
   display: block;
 }
@@ -237,6 +238,10 @@ input, select {
 
 .options-menu-wrap summary:hover {
   background: rgba(23, 23, 26, 0.06);
+}
+
+.options-menu-wrap summary svg {
+  pointer-events: none;
 }
 
 .options-menu-wrap summary::-webkit-details-marker {
@@ -324,6 +329,7 @@ input, select {
 .lobby-monogram img {
   width: 38px;
   height: 38px;
+  border-radius: 8px;
   object-fit: contain;
   display: block;
 }
@@ -568,15 +574,10 @@ input, select {
 }
 
 .setup-field select {
-  -webkit-appearance: none;
-  appearance: none;
-  background-image:
-    linear-gradient(45deg, transparent 50%, var(--ink) 50%),
-    linear-gradient(135deg, var(--ink) 50%, transparent 50%);
-  background-position: calc(100% - 18px) 54%, calc(100% - 13px) 54%;
-  background-size: 5px 5px;
-  background-repeat: no-repeat;
-  padding-right: 30px;
+  background-color: var(--paper-light);
+  text-align: left;
+  padding: 8px 12px;
+  cursor: pointer;
 }
 
 .timer-field {
@@ -1240,7 +1241,7 @@ input, select {
 .rosco::before {
   content: "";
   position: absolute;
-  inset: -8px;
+  inset: -10px;
   border-radius: 50%;
   background: conic-gradient(from 0deg, var(--ringc, var(--vermilion)) calc(var(--time, 1) * 100%), rgba(23, 23, 26, 0.09) 0);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4.5px), #000 calc(100% - 3.5px));
@@ -1517,6 +1518,9 @@ input, select {
 }
 
 .question {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 16px;
   line-height: 1.35;
   font-weight: 600;
@@ -1694,6 +1698,20 @@ input, select {
   gap: 7px;
   box-shadow: var(--shadow-cta);
   transition: transform 0.08s, box-shadow 0.08s, background 0.14s;
+}
+
+.btn-mic::before {
+  content: "";
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='12' rx='3'/%3E%3Cpath d='M5 10a7 7 0 0 0 14 0'/%3E%3Cline x1='12' y1='17' x2='12' y2='22'/%3E%3Cline x1='8' y1='22' x2='16' y2='22'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='12' rx='3'/%3E%3Cpath d='M5 10a7 7 0 0 0 14 0'/%3E%3Cline x1='12' y1='17' x2='12' y2='22'/%3E%3Cline x1='8' y1='22' x2='16' y2='22'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.btn-mic.is-listening::before {
+  display: none;
 }
 
 .btn-mic:hover:not(:disabled) {

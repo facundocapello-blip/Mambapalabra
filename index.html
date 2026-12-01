@@ -489,6 +489,7 @@ function setupMusic(){const button=document.querySelector('#musicBtn');button.ad
     return {
       mode:game.mode||"online",format:game.format||"classic",totalSeconds:game.totalSeconds||150,
       lifelinesEnabled:!!game.lifelinesEnabled,dailyKey:game.dailyKey||null,starter:Number(game.starter)||0,
+      wonBySudden:!!game.wonBySudden,
       audioFailed:!!game.audioFailed,matchId:game.matchId,writerId:online.writerId,handoffLead:game.handoffLead||"",
       suddenQuestion:game.suddenQuestion||null,suddenHistory:game.suddenHistory||[[],[]],
       suddenTimeMs:game.suddenDeath?effectiveSuddenMs():SUDDEN_LIMIT_MS,resultReason:game.resultReason||null,
@@ -505,6 +506,7 @@ function setupMusic(){const button=document.querySelector('#musicBtn');button.ad
     game={
       mode:st.mode||"online",format:st.format||"classic",totalSeconds:Number(st.totalSeconds)||150,
       lifelinesEnabled:!!st.lifelinesEnabled,dailyKey:st.dailyKey||null,starter:Number(st.starter)||0,
+      wonBySudden:!!st.wonBySudden,
       audioFailed:!!st.audioFailed,handoffLead:st.handoffLead||"",matchId:st.matchId||"legacy",
       suddenQuestion:st.suddenQuestion||null,suddenHistory:Array.isArray(st.suddenHistory)?st.suddenHistory:[[],[]],
       suddenTimeMs:Number.isFinite(st.suddenTimeMs)?st.suddenTimeMs:SUDDEN_LIMIT_MS,resultReason:st.resultReason||null,
@@ -1898,22 +1900,153 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     game.suddenTimeMs=0;const q=game.suddenQuestion;if(!q)return;
     await resolveSuddenOutcome(owner,false,q,true);
   }
+  let lastEndSharePayload=null;
+  function renderMedalsRow(medals){
+    if(!els.medalsRow)return;
+    const list=Array.isArray(medals)?medals:[];
+    els.medalsRow.hidden=!list.length;
+    els.medalsRow.innerHTML=list.map(m=>`<span class="medal-chip"><span aria-hidden="true">${esc(m.icon)}</span><span>${esc(m.label)}${m.owner?` · ${esc(m.owner)}`:""}</span></span>`).join("");
+  }
   function renderResults(){
+    if(!game)return;
+    const isSolo=game.players.length===1;
+    els.end.classList.toggle("is-solo",isSolo);
+    const p0=game.players[0];
+    const total0=p0.items.length||25;
+    const initialMs0=Number(p0.initialTimeMs)||(Number(game.totalSeconds)||150)*1000;
+    const timeUsed0=Math.max(0,initialMs0-(Number(p0.timeMs)||0));
+
+    if(isSolo){
+      els.finalMamba.textContent=p0.correct;
+      els.finalName1.textContent=p0.name;
+      els.orbName1.textContent=p0.name;
+      els.winnerText.textContent=`${p0.correct} / ${total0}`;
+      const isDaily=game.mode==="daily";
+      if(els.endBadge){
+        els.endBadge.textContent=isDaily
+          ?`DESAFÍO DEL DÍA · ${formatDateBadge(game.dailyKey)}`
+          :`MODO SOLO · ${game.format==="blitz"?"RELÁMPAGO":"CLÁSICO"}`;
+      }
+      const evalSnap={...game,suddenDeath:false};
+      const medals=Modes?Modes.evaluateMedals(evalSnap,0):[];
+      renderMedalsRow(medals);
+
+      let dailyStreak=0;
+      const hl=$("#historyLine");
+      if(isDaily&&Modes){
+        const pend=p0.items.filter(x=>x.state==="pending"||x.state==="todo").length;
+        const saved=Modes.recordDailyResult(localStorage,game.dailyKey,{
+          correct:p0.correct,wrong:p0.wrong,pending:pend,timeUsedMs:timeUsed0,
+          states:p0.items.map(it=>it.state),medals
+        });
+        dailyStreak=saved.currentStreak;
+        els.winnerSub.textContent=`Completado en ${formatMmSsLocal(timeUsed0)}${p0.timedOut?" (tiempo cumplido)":""}.`;
+        if(hl){
+          hl.hidden=false;
+          hl.innerHTML=`<span>RACHA DIARIA</span>🔥 ${saved.currentStreak} ${saved.currentStreak===1?"día":"días"} · Mejor racha: ${saved.bestStreak}`;
+        }
+        els.playAgain.textContent="JUGAR SOLO LIBRE";
+      }else if(Modes){
+        const rec=Modes.recordSoloBest(localStorage,game.format,{
+          correct:p0.correct,total:total0,timeUsedMs:timeUsed0,
+          totalSeconds:game.totalSeconds,lifelinesUsed:p0.lifelinesUsed||0,
+          dateKey:Modes.localDateKey()
+        });
+        els.winnerSub.textContent=`Tiempo usado: ${formatMmSsLocal(timeUsed0)}${p0.timedOut?" · Tiempo cumplido":""}.`;
+        if(hl){
+          hl.hidden=false;
+          hl.innerHTML=rec.isNewBest
+            ?`<span>RÉCORD</span>🏆 ¡Nuevo récord personal! (${rec.record.correct}/${rec.record.total} · ${formatMmSsLocal(rec.record.timeUsedMs)})`
+            :`<span>MEJOR MARCA</span>${rec.record.correct}/${rec.record.total} · ${formatMmSsLocal(rec.record.timeUsedMs)}`;
+        }
+        els.playAgain.textContent="JUGAR DE NUEVO";
+      }
+      renderEndDetails(p0.correct,0,true);
+      lastEndSharePayload={
+        mode:game.mode,format:game.format,dailyKey:game.dailyKey,
+        totalSeconds:game.totalSeconds,dailyStreak,medals,
+        players:[{name:p0.name,correct:p0.correct,wrong:p0.wrong,timeMs:p0.timeMs,initialTimeMs:initialMs0,timeUsedMs:timeUsed0,items:p0.items}],
+        winnerIndex:0
+      };
+      refreshLobbyCards();
+      return;
+    }
+
     const m=game.players[0].correct,f=game.players[1].correct,n1=game.players[0].name,n2=game.players[1].name;
     els.finalMamba.textContent=m;els.finalFacu.textContent=f;els.finalName1.textContent=n1;els.finalName2.textContent=n2;els.orbName1.textContent=n1;els.orbName2.textContent=n2;
+    const winSlot=game.suddenScores[0]!==game.suddenScores[1]?(game.suddenScores[0]>game.suddenScores[1]?0:1):m!==f?(m>f?0:1):null;
     let text,sub;
     if(game.suddenScores[0]!==game.suddenScores[1]){const win=game.suddenScores[0]>game.suddenScores[1]?n1:n2;text="Gana "+win;sub="Desempate por muerte súbita.";}
     else if(m!==f){text="Gana "+(m>f?n1:n2);const ac=n=>n+(n===1?" acierto":" aciertos");sub=`${n1}: ${ac(m)} · ${n2}: ${ac(f)}.`;}
     else{text="Empate";sub=game.resultReason==="reserve-exhausted"?"No quedan preguntas de reserva.":"Partida empatada.";}
     els.winnerText.textContent=text;els.winnerSub.textContent=sub;
-    renderEndDetails(m,f);
+    if(els.endBadge){
+      els.endBadge.textContent=`${online.enabled?"1V1 ONLINE":"1V1 LOCAL"} · ${game.format==="blitz"?"RELÁMPAGO":"CLÁSICO"}`;
+    }
+    const wonBySudden=Boolean(game.wonBySudden||game.suddenScores[0]!==game.suddenScores[1]);
+    const evalSnap={...game,suddenDeath:wonBySudden};
+    const medals=Modes?Modes.evaluateMedals(evalSnap,winSlot):[];
+    renderMedalsRow(medals);
+    renderEndDetails(m,f,false);
     if(online.enabled)els.playAgain.textContent=online.role==="host"?"REVANCHA":"ESPERAR REVANCHA DEL ANFITRIÓN";
     else els.playAgain.textContent=`REVANCHA (EMPIEZA ${n2.toUpperCase()})`;
+    lastEndSharePayload={
+      mode:online.enabled?"online":"local",format:game.format,dailyKey:null,
+      totalSeconds:game.totalSeconds,dailyStreak:0,medals,
+      players:game.players,winnerIndex:winSlot
+    };
+  }
+  async function openStoredDailyReview(){
+    if(!Modes)return;
+    await audioMapsReady;
+    const key=Modes.localDateKey(),daily=Modes.getDailyState(localStorage,key);
+    if(!daily.todayEntry){toast("Todavía no jugaste el Desafío del Día.");return;}
+    const entry=daily.todayEntry;
+    const dailyItems=Modes.buildDailyRosco(key,LETTERS,ACTIVE_QUESTION_POOL,hasFishAudio);
+    const states=Array.isArray(entry.states)?entry.states:[];
+    dailyItems.forEach((it,idx)=>{it.state=states[idx]||"todo";});
+    const nm=(els.soloName?.value||"Jugador").trim()||"Jugador";
+    const total=dailyItems.length||25;
+    els.end.classList.add("is-solo");
+    els.finalName1.textContent=nm;
+    els.finalMamba.textContent=entry.correct;
+    els.winnerText.textContent=`${entry.correct} / ${total}`;
+    els.winnerSub.textContent=`Completado en ${formatMmSsLocal(entry.timeUsedMs)} · Repaso del día.`;
+    if(els.endBadge)els.endBadge.textContent=`DESAFÍO DEL DÍA · ${formatDateBadge(key)}`;
+    renderMedalsRow(entry.medals||[]);
+    const stats1=$("#finalStats1");
+    if(stats1)stats1.innerHTML=`<b class="ok">✓ ${entry.correct}</b> · <b class="ko">✗ ${entry.wrong}</b> · <b class="ps">⏭ ${entry.pending}</b>`;
+    if(els.finalRosco1)els.finalRosco1.innerHTML=dailyItems.map(it=>`<span class="mini-dot ${esc(it.state)}" title="${esc(it.letter)}: ${esc(it.answer)}">${esc(it.letter)}</span>`).join("");
+    document.querySelectorAll(".result-box")[0]?.classList.toggle("winner",entry.correct===total);
+    const list=$("#reviewList");
+    if(list){
+      const bad=dailyItems.filter(x=>x.state==="wrong"),pend=dailyItems.filter(x=>x.state==="pending"||x.state==="todo");
+      const li=(x,cls)=>`<li class="${cls}"><b>${esc(x.letter)}</b><span><em>${esc(x.answer)}</em> — ${esc(x.clue)}</span></li>`;
+      const body=bad.length||pend.length?`<ul>${bad.map(x=>li(x,"")).join("")}${pend.map(x=>li(x,"pend")).join("")}</ul>`:`<p class="none">¡Ninguna! Rosco perfecto.</p>`;
+      list.innerHTML=`<h3>DESAFÍO DEL DÍA (${esc(formatDateBadge(key))})</h3>${body}`;
+      $("#reviewBox").open=true;
+    }
+    const hl=$("#historyLine");
+    if(hl){
+      hl.hidden=false;
+      hl.innerHTML=`<span>RACHA DIARIA</span>🔥 ${daily.currentStreak} ${daily.currentStreak===1?"día":"días"} · Mejor racha: ${daily.bestStreak}`;
+    }
+    els.playAgain.textContent="JUGAR SOLO LIBRE";
+    lastEndSharePayload={
+      mode:"daily",format:"classic",dailyKey:key,totalSeconds:150,dailyStreak:daily.currentStreak,
+      medals:entry.medals||[],
+      players:[{name:nm,correct:entry.correct,wrong:entry.wrong,timeUsedMs:entry.timeUsedMs,states}],
+      winnerIndex:0
+    };
+    game={mode:"daily",over:true,players:[{name:nm,items:dailyItems}]};
+    els.lobby.hidden=true;els.game.hidden=true;els.end.hidden=false;
+    updatePauseControl();
   }
   // Detalle del final: bien/mal/pasadas, mini-tira visual de 25 letras, las que fallaron y marcador histórico local.
   const HISTORY_KEY="mamba:history:v1";
   function esc(t){return String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function recordHistory(){
+    if(!game||game.players.length<2)return null;
     try{
       const h=JSON.parse(localStorage.getItem(HISTORY_KEY)||"{}");h.pairs=h.pairs||{};h.seen=h.seen||[];
       const names=game.players.map(p=>(p.name||"").trim()),keys=names.map(n=>n.toLocaleLowerCase("es"));
@@ -1929,8 +2062,9 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
       return {rec,order};
     }catch(_){return null;}
   }
-  function renderEndDetails(m,f){
-    const pls=game.players,win=game.suddenScores[0]!==game.suddenScores[1]?(game.suddenScores[0]>game.suddenScores[1]?0:1):m!==f?(m>f?0:1):-1;
+  function renderEndDetails(m,f,isSolo=false){
+    const pls=game.players;
+    const win=isSolo?(pls[0].correct>=pls[0].items.length?0:-1):(game.suddenScores[0]!==game.suddenScores[1]?(game.suddenScores[0]>game.suddenScores[1]?0:1):m!==f?(m>f?0:1):-1);
     pls.forEach((p,i)=>{
       const pend=p.items.filter(x=>x.state==="pending"||x.state==="todo").length;
       const el=$("#finalStats"+(i+1));if(el)el.innerHTML=`<b class="ok">✓ ${p.correct}</b> · <b class="ko">✗ ${p.wrong}</b> · <b class="ps">⏭ ${pend}</b>`;
@@ -1948,13 +2082,15 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
       }).join("");
       $("#reviewBox").open=false;
     }
-    const hl=$("#historyLine"),h=recordHistory();
-    if(hl&&h){const {rec}=h;hl.hidden=false;hl.innerHTML=`<span>HISTORIAL</span>${esc(rec.names[0])} ${rec.wins[0]} – ${rec.wins[1]} ${esc(rec.names[1])}${rec.ties?` · ${rec.ties} empate${rec.ties>1?"s":""}`:""}`;}
+    if(!isSolo){
+      const hl=$("#historyLine"),h=recordHistory();
+      if(hl&&h){const {rec}=h;hl.hidden=false;hl.innerHTML=`<span>HISTORIAL</span>${esc(rec.names[0])} ${rec.wins[0]} – ${rec.wins[1]} ${esc(rec.names[1])}${rec.ties?` · ${rec.ties} empate${rec.ties>1?"s":""}`:""}`;}
+    }
   }
   function launchConfetti(count=46){
     if(!els.confetti||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return;
     els.confetti.innerHTML="";
-    const colors=["#37d98a","#ff6a3d","#ffc24b","#eef5f3","#38bdf8"];
+    const colors=["#179660","#DE4231","#E5A016","#FAF7F1","#17171A"];
     for(let i=0;i<count;i++){
       const p=document.createElement("i");p.className="confetti-piece";
       p.style.left=(Math.random()*100).toFixed(1)+"%";
@@ -1972,15 +2108,18 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     clearVisualHold();pauseTimer();stopRecognition();cancelHostSpeech();
     game.over=true;game.climaxing=true;
     const wasSudden=game.suddenDeath;
+    if(wasSudden)game.wonBySudden=true;
     game.suddenDeath=false;game.suddenQuestion=null;
     game.resultReason=force?"reserve-exhausted":game.players.some(p=>p.timedOut)?"time":"completed";
     scheduleOnlineSync();onlineSyncNow();
-    const m=game.players[0].correct,f=game.players[1].correct;
-    const winSlot=game.suddenScores[0]!==game.suddenScores[1]?(game.suddenScores[0]>game.suddenScores[1]?0:1):m!==f?(m>f?0:1):game.active;
-    const perfect=game.players.some(p=>p.correct>=LETTERS.length);
+    const isSolo=game.players.length===1;
+    const m=game.players[0].correct,f=isSolo?0:game.players[1].correct;
+    const winSlot=isSolo?0:(game.suddenScores[0]!==game.suddenScores[1]?(game.suddenScores[0]>game.suddenScores[1]?0:1):m!==f?(m>f?0:1):game.active);
+    const perfect=game.players.some(p=>p.items.length>0&&p.correct>=p.items.length);
+    const perfectCount=game.players[winSlot]?.items?.length||25;
     // Clímax de 1.2s sobre el rosco ganador antes de saltar a la pantalla de resultados.
     if(!els.game.hidden){
-      els.cardMamba.classList.toggle("active",winSlot===0);els.cardFacu.classList.toggle("active",winSlot===1);
+      els.cardMamba.classList.toggle("active",winSlot===0);els.cardFacu.classList.toggle("active",!isSolo&&winSlot===1);
       setHost("jump",true);tone(perfect?"fanfare":"climax");
       if(perfect)launchConfetti(60);
       const slotName=winSlot===0?"Mamba":"Facu";
@@ -1990,7 +2129,11 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
           setTimeout(()=>{chip.classList.add("climax-glow");setTimeout(()=>chip.classList.remove("climax-glow"),420);},idx*32);
         }
       });
-      if(!wasSudden)showFeedback("good",perfect?"¡ROSCO PERFECTO!":(m===f?"¡FINAL!":"¡GANADOR!"),perfect?"25 DE 25 ACIERTOS":game.players[winSlot].name.toUpperCase(),1150);
+      if(!wasSudden){
+        const title=perfect?"¡ROSCO PERFECTO!":(isSolo?`${m} DE ${perfectCount}`:(m===f?"¡FINAL!":"¡GANADOR!"));
+        const sub=perfect?`${perfectCount} DE ${perfectCount} ACIERTOS`:game.players[winSlot].name.toUpperCase();
+        showFeedback("good",title,sub,1150);
+      }
       hostSpeak("Se terminó el rosco. Vamos a los resultados.");
       await new Promise(r=>setTimeout(r,1200));
       if(game!==instance)return;
@@ -1999,6 +2142,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     }
     game.climaxing=false;hideFeedback();
     els.game.hidden=true;els.end.hidden=false;renderResults();
+    updatePauseControl();
   }
 
 
@@ -2545,7 +2689,16 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
   });
   if(els.hintBtn)els.hintBtn.addEventListener("click",useHintLifeline);
   if(els.swapBtn)els.swapBtn.addEventListener("click",useSwapLifeline);
-  els.playAgain.addEventListener("click",()=>{if(online.enabled){onlineRematch();}else resetGame(false,true);});
+  els.playAgain.addEventListener("click",async()=>{
+    if(online.enabled){onlineRematch();return;}
+    if(game?.mode==="solo"||game?.mode==="daily"){await primeAV();startSoloGame("solo");return;}
+    resetGame(false,true);
+  });
+  if(els.shareResultBtn)els.shareResultBtn.addEventListener("click",()=>{
+    if(!Modes||!lastEndSharePayload)return;
+    shareResultText(Modes.buildShareText(lastEndSharePayload));
+  });
+  if(els.dailyReviewBtn)els.dailyReviewBtn.addEventListener("click",openStoredDailyReview);
   if(els.swapNames)els.swapNames.addEventListener("click",swapLobbyNames);
   [els.name1,els.name2,els.onlineName,els.soloName].forEach(inp=>{
     if(!inp)return;
@@ -2709,7 +2862,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     card.style.setProperty("--center-letter-size",Math.min(54,size*.17)+"px");
     card.style.setProperty("--center-name-size",Math.min(18,size*.063)+"px");
   }
-  if(window.ResizeObserver){const observer=new ResizeObserver(fitMobileRing);observer.observe(els.game);observer.observe(els.question);observer.observe(els.cardMamba);observer.observe(els.cardFacu);}
+  if(window.ResizeObserver){let roRaf=0;const observer=new ResizeObserver(()=>{if(roRaf)return;roRaf=requestAnimationFrame(()=>{roRaf=0;fitMobileRing();});});observer.observe(els.game);observer.observe(els.question);observer.observe(els.cardMamba);observer.observe(els.cardFacu);}
   window.addEventListener("resize",fitMobileRing);
   if(location.protocol==="file:"){document.querySelector(".start-av-hint").textContent="Para escuchar los audios, abrí la versión online o serví la carpeta completa mediante HTTP.";}
   $("#resumeOnlineBtn").addEventListener("click",restoreOnlineSession);refreshSessionRecovery();
