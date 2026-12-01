@@ -536,6 +536,27 @@
     };
   }
 
+  function buildSwappedItem(currentItem, candidate) {
+    return {
+      letter: candidate[0],
+      answer: candidate[1],
+      clue: candidate[2],
+      aliases: Array.isArray(candidate[3]) ? candidate[3].slice() : [],
+      rule: candidate[4] || "EMPIEZA",
+      state: currentItem && currentItem.state === "pending" ? "pending" : "todo",
+      index: currentItem ? currentItem.index : 0,
+      hintShown: false,
+    };
+  }
+
+  function hasAudioForQuestion(q, staticAudioMap, voiceAudioSet, bankMap) {
+    if (!q || !q[1]) return false;
+    if (!bankMap || Object.keys(bankMap).length === 0) return true;
+    const prompt = (q[4] === "CONTIENE" ? "Contiene " + q[0] + ": " : q[0] + ": ") + q[2];
+    const url = staticAudioMap ? staticAudioMap[prompt] : null;
+    return Boolean(url && voiceAudioSet && voiceAudioSet.has(url));
+  }
+
   return {
     localDateKey,
     hashSeed,
@@ -544,6 +565,8 @@
     pickBlitzLetters,
     formatHintMask,
     pickSwapCandidate,
+    buildSwappedItem,
+    hasAudioForQuestion,
     shouldFlagTrailedBy3,
     evaluateMedals,
     buildShareText,

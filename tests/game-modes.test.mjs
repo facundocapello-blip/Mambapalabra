@@ -496,3 +496,75 @@ describe("Task 2 — Medals, Share, Storage & Online Normalizer", () => {
   });
 });
 
+describe("Final Review Fix Pass — Critical & Important Regressions", () => {
+  it("buildSwappedItem preserves pending state in Round 2 and resets hintShown", () => {
+    const pendingItem = {
+      letter: "A",
+      answer: "Árbol",
+      clue: "Planta",
+      aliases: [],
+      rule: "EMPIEZA",
+      state: "pending",
+      index: 0,
+      hintShown: true,
+    };
+    const candidate = ["A", "Avión", "Aeronave", ["aeroplano"], "EMPIEZA"];
+    const swappedPending = MambaModes.buildSwappedItem(pendingItem, candidate);
+    assert.equal(swappedPending.state, "pending");
+    assert.equal(swappedPending.index, 0);
+    assert.equal(swappedPending.answer, "Avión");
+    assert.equal(swappedPending.hintShown, false);
+
+    const todoItem = { ...pendingItem, state: "todo", index: 5 };
+    const swappedTodo = MambaModes.buildSwappedItem(todoItem, candidate);
+    assert.equal(swappedTodo.state, "todo");
+    assert.equal(swappedTodo.index, 5);
+  });
+
+  it("hasAudioForQuestion falls back to text-playable when bankMap failed to load even with 3 fallback cues", () => {
+    const q = ["A", "Avión", "Aeronave", [], "EMPIEZA"];
+    const fallbackCuesOnly = new Set([
+      "fish-audio/08_muerte_subita.mp3",
+      "fish-audio/09_incorrecto_corto.mp3",
+      "fish-audio/10_pasapalabra_corto.mp3",
+    ]);
+    // Failed audio-map.json fetch: bankMap is empty -> must allow text fallback
+    assert.equal(
+      MambaModes.hasAudioForQuestion(q, {}, fallbackCuesOnly, {}),
+      true
+    );
+
+    // Loaded audio-map.json: bankMap is populated -> must require real mapped clip
+    const loadedBank = { "A: Árbol": "fish-bank/q0001.mp3" };
+    const loadedStatic = { "A: Árbol": "fish-bank/q0001.mp3" };
+    const loadedVoice = new Set([...fallbackCuesOnly, "fish-bank/q0001.mp3"]);
+    assert.equal(
+      MambaModes.hasAudioForQuestion(q, loadedStatic, loadedVoice, loadedBank),
+      false
+    );
+    assert.equal(
+      MambaModes.hasAudioForQuestion(["A", "Árbol", "Árbol", [], "EMPIEZA"], { "A: Árbol": "fish-bank/q0001.mp3" }, loadedVoice, loadedBank),
+      true
+    );
+  });
+
+  it("index.html and styles.css satisfy review contracts (contrast, lobby reset, pre-wrap hints, Round-2 swap)", async () => {
+    const fs = await import("node:fs");
+    const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+    const css = fs.readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+
+    assert.ok(!html.includes('"#ff8088"'), "onlineMsg must not use low-contrast dark-mode #ff8088");
+    assert.ok(html.includes("Modes.buildSwappedItem"), "useSwapLifeline must preserve Round-2 state via buildSwappedItem");
+    assert.ok(html.includes("Modes.hasAudioForQuestion"), "hasFishAudio must check bankMap load status via hasAudioForQuestion");
+
+    const rtlMatch = html.match(/async function returnToLobby[\s\S]*?\n  \}/);
+    assert.ok(rtlMatch, "returnToLobby function must exist");
+    assert.ok(rtlMatch[0].includes("els.roomInfo.hidden=true"), "returnToLobby must hide stale #roomInfo");
+    assert.ok(rtlMatch[0].includes("els.onlinePanel.hidden=true"), "returnToLobby must hide stale #onlinePanel");
+
+    const hintRule = css.match(/\.hint-line\s*\{[\s\S]*?\}/);
+    assert.ok(hintRule, ".hint-line rule must exist in styles.css");
+    assert.ok(/white-space:\s*pre-wrap/.test(hintRule[0]), ".hint-line must use white-space: pre-wrap to preserve multi-word gaps");
+  });
+});
+

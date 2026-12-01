@@ -480,7 +480,7 @@ function setupMusic(){const button=document.querySelector('#musicBtn');button.ad
   const sb=(SUPABASE_URL&&SUPABASE_KEY&&window.supabase&&window.supabase.createClient)?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
   const online={enabled:false,role:null,slot:null,code:null,token:null,version:0,channel:null,applying:false,syncTimer:null,inFlight:false,remoteTimerEndsAt:null,lastRoom:null,authority:false,dirty:false,pending:null,session:0,writerId:crypto.randomUUID(),opCounter:0,ownOps:new Map(),confirmedOps:new Set(),lastPromptKey:null,lastTurnStartSnapshot:null,remoteTick:null,syncError:false,pollTimer:null};
 
-  function onlineMsg(msg,bad=false){if(!els.onlineError)return;els.onlineError.textContent=msg||"";els.onlineError.style.color=bad?"#ff8088":"";}
+  function onlineMsg(msg,bad=false){if(!els.onlineError)return;els.onlineError.textContent=msg||"";els.onlineError.style.color=bad?"var(--vermilion-dark)":"";}
   function isMyOnlineTurn(){return !online.enabled||(online.authority&&!online.syncError&&online.slot===game?.active);}
   function onlineState(){
     if(!game)return {};
@@ -907,8 +907,9 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     return options.find(q=>questionDrawId(q)===id);
   }
   function hasFishAudio(q){
+    if(Modes)return Modes.hasAudioForQuestion(q,STATIC_AUDIO,NEW_VOICE_AUDIO,FISH_BANK_MAP);
     if(!q||!q[1])return false;
-    if(NEW_VOICE_AUDIO.size===0)return true;
+    if(Object.keys(FISH_BANK_MAP).length===0)return true;
     const prompt=(q[4]==="CONTIENE"?"Contiene "+q[0]+": ":q[0]+": ")+q[2];
     const url=STATIC_AUDIO[prompt];
     return Boolean(url&&NEW_VOICE_AUDIO.has(url));
@@ -1131,11 +1132,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
       return;
     }
     pauseTimer();stopRecognition();cancelHostSpeech();
-    const replacement={
-      letter:candidate[0],answer:candidate[1],clue:candidate[2],
-      aliases:Array.isArray(candidate[3])?candidate[3].slice():[],
-      rule:candidate[4]||"EMPIEZA",state:"todo",index:item.index,hintShown:false
-    };
+    const replacement=Modes.buildSwappedItem(item,candidate);
     p.items[item.index]=replacement;
     p.lifelines.swap=Math.max(0,(Number(p.lifelines.swap)||0)-1);
     p.lifelinesUsed=(Number(p.lifelinesUsed)||0)+1;
@@ -2454,6 +2451,11 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     online.session++;clearTimeout(online.pollTimer);clearTimeout(online.syncTimer);clearInterval(online.remoteTick);
     online.ownOps.clear();online.confirmedOps.clear();online.lastPromptKey=null;online.lastTurnStartSnapshot=null;
     Object.assign(online,{authority:false,dirty:false,pending:null,inFlight:false,syncError:false,enabled:false,role:null,slot:null,code:null,token:null,version:0,channel:null,applying:false,remoteTimerEndsAt:null});
+    if(els.roomCode)els.roomCode.textContent="";
+    if(els.roomInfo)els.roomInfo.hidden=true;
+    if(els.joinRow)els.joinRow.hidden=true;
+    if(els.onlinePanel)els.onlinePanel.hidden=true;
+    onlineMsg("");
     stopRecognition();pauseTimer();cancelHostSpeech();
     document.body.classList.remove("kb-open");
     els.game.classList.remove("is-paused","is-solo","sudden");
@@ -2596,6 +2598,11 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     if(reset!==resetSequence)return;
     online.session++;clearTimeout(online.pollTimer);clearTimeout(online.syncTimer);clearInterval(online.remoteTick);online.ownOps.clear();online.confirmedOps.clear();online.lastPromptKey=null;online.lastTurnStartSnapshot=null;
     Object.assign(online,{authority:false,dirty:false,pending:null,inFlight:false,syncError:false,enabled:false,role:null,slot:null,code:null,token:null,version:0,channel:null,applying:false,remoteTimerEndsAt:null});
+    if(els.roomCode)els.roomCode.textContent="";
+    if(els.roomInfo)els.roomInfo.hidden=true;
+    if(els.joinRow)els.joinRow.hidden=true;
+    if(els.onlinePanel)els.onlinePanel.hidden=true;
+    onlineMsg("");
     stopRecognition();pauseTimer();cancelHostSpeech();await unlockAudio();host.fishUnavailable=false;
     if(reset!==resetSequence)return;
     if(swapStarter)swapLobbyNames();else savePrefs();
@@ -2637,6 +2644,11 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     if(reset!==resetSequence)return;
     online.session++;clearTimeout(online.pollTimer);clearTimeout(online.syncTimer);clearInterval(online.remoteTick);online.ownOps.clear();online.confirmedOps.clear();online.lastPromptKey=null;online.lastTurnStartSnapshot=null;
     Object.assign(online,{authority:false,dirty:false,pending:null,inFlight:false,syncError:false,enabled:false,role:null,slot:null,code:null,token:null,version:0,channel:null,applying:false,remoteTimerEndsAt:null});
+    if(els.roomCode)els.roomCode.textContent="";
+    if(els.roomInfo)els.roomInfo.hidden=true;
+    if(els.joinRow)els.joinRow.hidden=true;
+    if(els.onlinePanel)els.onlinePanel.hidden=true;
+    onlineMsg("");
     stopRecognition();pauseTimer();cancelHostSpeech();await unlockAudio();host.fishUnavailable=false;
     if(reset!==resetSequence)return;
     savePrefs();

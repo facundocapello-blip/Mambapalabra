@@ -1544,6 +1544,7 @@ input, select {
   font-weight: 800;
   font-size: 14px;
   letter-spacing: 0.08em;
+  white-space: pre-wrap;
   color: var(--emerald-dark);
   text-align: center;
   font-variant-numeric: tabular-nums;
