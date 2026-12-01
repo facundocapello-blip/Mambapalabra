@@ -486,13 +486,33 @@ function setupMusic(){const button=document.querySelector('#musicBtn');button.ad
     if(!game)return {};
     let timerEndsAt=null;
     if(game.timerId&&game.timerStartedAt!==null&&game.timerOwner===game.active)timerEndsAt=Date.now()+(game.suddenDeath?effectiveSuddenMs():effectiveTimeMs(game.active));
-    return {audioFailed:!!game.audioFailed,matchId:game.matchId,writerId:online.writerId,handoffLead:game.handoffLead||"",suddenQuestion:game.suddenQuestion||null,suddenHistory:game.suddenHistory||[[],[]],suddenTimeMs:game.suddenDeath?effectiveSuddenMs():SUDDEN_LIMIT_MS,resultReason:game.resultReason||null,active:game.active,suddenDeath:game.suddenDeath,suddenRound:game.suddenRound,suddenScores:game.suddenScores,reserveUsed:Array.from(game.reserveUsed||[]),over:game.over,turnState:game.turnState,turnToken:game.turnToken,players:game.players,timerEndsAt};
+    return {
+      mode:game.mode||"online",format:game.format||"classic",totalSeconds:game.totalSeconds||150,
+      lifelinesEnabled:!!game.lifelinesEnabled,dailyKey:game.dailyKey||null,starter:Number(game.starter)||0,
+      audioFailed:!!game.audioFailed,matchId:game.matchId,writerId:online.writerId,handoffLead:game.handoffLead||"",
+      suddenQuestion:game.suddenQuestion||null,suddenHistory:game.suddenHistory||[[],[]],
+      suddenTimeMs:game.suddenDeath?effectiveSuddenMs():SUDDEN_LIMIT_MS,resultReason:game.resultReason||null,
+      active:game.active,suddenDeath:game.suddenDeath,suddenRound:game.suddenRound,suddenScores:game.suddenScores,
+      reserveUsed:Array.from(game.reserveUsed||[]),over:game.over,turnState:game.turnState,turnToken:game.turnToken,
+      players:game.players,timerEndsAt
+    };
   }
-  function onlineHydrate(st){
-    if(!st||!Array.isArray(st.players))return false;
+  function onlineHydrate(rawSt){
+    if(!rawSt||!Array.isArray(rawSt.players))return false;
+    const st=Modes?Modes.normalizeOnlineState(rawSt):rawSt;
     clearVisualHold();stopRecognition();pauseTimer();
     if(!(onlineIntroPlayingMatch===st.matchId&&online.role==="guest"&&Number(st.active)!==online.slot))cancelHostSpeech();
-    game={audioFailed:!!st.audioFailed,handoffLead:st.handoffLead||"",matchId:st.matchId||"legacy",suddenQuestion:st.suddenQuestion||null,suddenHistory:Array.isArray(st.suddenHistory)?st.suddenHistory:[[],[]],suddenTimeMs:Number.isFinite(st.suddenTimeMs)?st.suddenTimeMs:SUDDEN_LIMIT_MS,resultReason:st.resultReason||null,players:st.players,active:Number(st.active)||0,suddenDeath:!!st.suddenDeath,suddenRound:Number(st.suddenRound)||0,suddenScores:Array.isArray(st.suddenScores)?st.suddenScores:[0,0],reserveUsed:new Set(st.reserveUsed||[]),over:!!st.over,turnState:st.turnState||TURN_STATE.SWITCHING,turnToken:Number(st.turnToken)||0,timerId:null,timerStartedAt:null,timerOwner:null,timerRunId:0};
+    game={
+      mode:st.mode||"online",format:st.format||"classic",totalSeconds:Number(st.totalSeconds)||150,
+      lifelinesEnabled:!!st.lifelinesEnabled,dailyKey:st.dailyKey||null,starter:Number(st.starter)||0,
+      audioFailed:!!st.audioFailed,handoffLead:st.handoffLead||"",matchId:st.matchId||"legacy",
+      suddenQuestion:st.suddenQuestion||null,suddenHistory:Array.isArray(st.suddenHistory)?st.suddenHistory:[[],[]],
+      suddenTimeMs:Number.isFinite(st.suddenTimeMs)?st.suddenTimeMs:SUDDEN_LIMIT_MS,resultReason:st.resultReason||null,
+      players:st.players,active:Number(st.active)||0,suddenDeath:!!st.suddenDeath,suddenRound:Number(st.suddenRound)||0,
+      suddenScores:Array.isArray(st.suddenScores)?st.suddenScores:[0,0],reserveUsed:new Set(st.reserveUsed||[]),
+      over:!!st.over,turnState:st.turnState||TURN_STATE.SWITCHING,turnToken:Number(st.turnToken)||0,
+      timerId:null,timerStartedAt:null,timerOwner:null,timerRunId:0
+    };
     online.remoteTimerEndsAt=st.timerEndsAt||null;
     applyDisplayNames(game.players);
     els.lobby.hidden=true;els.end.hidden=!game.over;els.game.hidden=game.over;
@@ -619,9 +639,13 @@ function setupMusic(){const button=document.querySelector('#musicBtn');button.ad
     online.lastRoom=row;
     if(els.roomStatus)els.roomStatus.textContent=row.guest_name?`${row.host_name} vs ${row.guest_name}`:"Esperando al rival…";
     if(online.role==="host"&&row.guest_name&&!game&&!Array.isArray(row.game_state?.players)){
-      const seconds=Number(row.game_state?.settings?.seconds)||parseInt(els.timerSelect.value,10)||150;
+      await audioMapsReady;
+      const roomSet=row.game_state?.settings||{};
+      const format=roomSet.format==="blitz"?"blitz":"classic";
+      const seconds=format==="blitz"?60:(Number(roomSet.seconds)||parseInt(els.onlineTimerSelect?.value,10)||150);
+      const lifelinesEnabled=roomSet.lifelines!==undefined?Boolean(roomSet.lifelines):Boolean(lobbyConfig.onlineLifelines);
       resetQuestionDraw();
-      game=newGame(row.host_name,row.guest_name,seconds);
+      game=newGame({mode:"online",format,names:[row.host_name,row.guest_name],seconds,lifelinesEnabled});
       rememberQuestionDraw();online.version=rv;online.authority=true;
       showGameNames();els.lobby.hidden=true;els.end.hidden=true;els.game.hidden=false;renderRoscos();
       online.applying=true;syncUI();online.applying=false;
@@ -714,7 +738,7 @@ function setupMusic(){const button=document.querySelector('#musicBtn');button.ad
   }
   async function createOnlineRoom(){
     if(!sb){onlineMsg("No pude cargar Supabase.",true);return;}await unlockAudio();onlineMsg("Creando sala…");
-    try{const name=(els.onlineName.value||"Jugador 1").trim().slice(0,18),seconds=parseInt(els.timerSelect.value,10)||150;const data=await roomAction({action:"create",name,game_state:{settings:{seconds}}});online.session++;online.ownOps.clear();online.confirmedOps.clear();online.lastPromptKey=null;online.lastTurnStartSnapshot=null;Object.assign(online,{authority:false,dirty:false,pending:null,inFlight:false,syncError:false,enabled:true,role:"host",slot:0,code:data.code,token:data.token,version:1});saveOnlineSession();refreshSessionRecovery();els.roomCode.textContent=data.code;refreshInviteLink();els.roomInfo.hidden=false;els.joinRow.hidden=true;els.roomStatus.textContent="Esperando al rival…";onlineMsg("Compartí el enlace o el código con la otra persona.");await subscribeRoom();const row=await fetchRoom();if(row)handleRoom(row);}
+    try{const name=(els.onlineName.value||"Jugador 1").trim().slice(0,18),cfg=getLobbySettings("online");const data=await roomAction({action:"create",name,game_state:{settings:{seconds:cfg.seconds,format:cfg.format,lifelines:cfg.lifelines}}});online.session++;online.ownOps.clear();online.confirmedOps.clear();online.lastPromptKey=null;online.lastTurnStartSnapshot=null;Object.assign(online,{authority:false,dirty:false,pending:null,inFlight:false,syncError:false,enabled:true,role:"host",slot:0,code:data.code,token:data.token,version:1});saveOnlineSession();refreshSessionRecovery();els.roomCode.textContent=data.code;refreshInviteLink();els.roomInfo.hidden=false;els.joinRow.hidden=true;els.roomStatus.textContent="Esperando al rival…";onlineMsg("Compartí el enlace o el código con la otra persona.");await subscribeRoom();const row=await fetchRoom();if(row)handleRoom(row);}
     catch(e){onlineMsg("No pude crear la sala. Probá de nuevo.",true);}
   }
   async function joinOnlineRoom(){
@@ -880,13 +904,30 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     questionPlayerRecent[bankKey][letter]=id;
     return options.find(q=>questionDrawId(q)===id);
   }
-  function makePlayer(bankKey,displayName,seconds){
-    const chosen=LETTERS.map(letter=>{
-      const options=ACTIVE_QUESTION_POOL.filter(x=>x[0]===letter);
-      return options.length?rotateQuestion(letter,bankKey,options):[letter,"","",[],"EMPIEZA"];
-    });
-    return {bankKey,name:displayName,items:chosen.map((x,i)=>({letter:x[0],answer:x[1],clue:x[2],aliases:x[3]||[],rule:x[4]||"EMPIEZA",state:x[1]?"todo":"disabled",index:i})),
-      cursor:0,pendingQueue:[],phase:"first",pendingJustStarted:false,okStreak:0,passStreak:0,done:false,timedOut:false,correct:0,wrong:0,timeMs:seconds*1000};
+  function hasFishAudio(q){
+    if(!q||!q[1])return false;
+    if(NEW_VOICE_AUDIO.size===0)return true;
+    const prompt=(q[4]==="CONTIENE"?"Contiene "+q[0]+": ":q[0]+": ")+q[2];
+    const url=STATIC_AUDIO[prompt];
+    return Boolean(url&&NEW_VOICE_AUDIO.has(url));
+  }
+  function makePlayer(bankKey,displayName,seconds,lettersList=LETTERS,lifelinesEnabled=false,prebuiltItems=null){
+    const items=Array.isArray(prebuiltItems)
+      ?prebuiltItems.map((it,i)=>({...it,index:i,hintShown:false}))
+      :(lettersList||LETTERS).map((letter,i)=>{
+        const options=ACTIVE_QUESTION_POOL.filter(x=>x[0]===letter);
+        const x=options.length?rotateQuestion(letter,bankKey,options):[letter,"","",[],"EMPIEZA"];
+        return {letter:x[0],answer:x[1],clue:x[2],aliases:x[3]||[],rule:x[4]||"EMPIEZA",state:x[1]?"todo":"disabled",index:i,hintShown:false};
+      });
+    const lf=lifelinesEnabled?{hint:1,swap:1}:{hint:0,swap:0};
+    return {
+      bankKey,name:displayName,items,
+      cursor:0,pendingQueue:[],phase:"first",pendingJustStarted:false,
+      okStreak:0,maxStreak:0,passStreak:0,passCount:0,turnsTaken:0,everTrailedBy3:false,
+      lifelines:lf,lifelinesUsed:0,
+      done:false,timedOut:false,correct:0,wrong:0,
+      timeMs:seconds*1000,initialTimeMs:seconds*1000
+    };
   }
   function player(){return game.players[game.active];}
   function currentItemFor(p){
@@ -908,14 +949,19 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
 
 
   function renderRoscos(){
-    ["Mamba","Facu"].forEach(slot=>{
-      const root=$("#rosco"+slot);root.querySelectorAll(".letter-chip").forEach(n=>n.remove());
-      root.setAttribute("role","list");root.setAttribute("aria-label","Rosco de "+slot);
+    ["Mamba","Facu"].forEach((slot,idx)=>{
+      const root=$("#rosco"+slot);if(!root)return;
+      root.querySelectorAll(".letter-chip").forEach(n=>n.remove());
+      const pl=game?.players?.[idx];
+      if(!pl){root.classList.remove("is-blitz");return;}
+      const items=pl.items||[];
+      root.classList.toggle("is-blitz",items.length<=12);
+      root.setAttribute("role","list");root.setAttribute("aria-label","Rosco de "+(pl.name||slot));
       const center=root.querySelector(".rosco-center");if(center)center.setAttribute("aria-hidden","true");
-      LETTERS.forEach((letter,i)=>{
-        const a=(i/LETTERS.length)*Math.PI*2-Math.PI/2;
-        const chip=document.createElement("div");chip.className="letter-chip";chip.dataset.player=slot;chip.dataset.index=i;chip.textContent=letter;
-        chip.setAttribute("role","listitem");chip.setAttribute("aria-label",letter);
+      items.forEach((it,i)=>{
+        const a=(i/items.length)*Math.PI*2-Math.PI/2;
+        const chip=document.createElement("div");chip.className="letter-chip";chip.dataset.player=slot;chip.dataset.index=i;chip.textContent=it.letter;
+        chip.setAttribute("role","listitem");chip.setAttribute("aria-label",it.letter);
         chip.style.left=(50+Math.cos(a)*46)+"%";chip.style.top=(50+Math.sin(a)*46)+"%";root.appendChild(chip);
       });
     });
@@ -924,7 +970,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
 
   function formatTime(ms){const total=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(total/60)).padStart(2,"0")+":"+String(total%60).padStart(2,"0");}
   function effectiveTimeMs(index){
-    if(!game)return 0;let ms=game.players[index].timeMs;
+    if(!game||!game.players[index])return 0;let ms=game.players[index].timeMs;
     if(!game.suddenDeath&&index===game.timerOwner&&game.timerId&&game.timerStartedAt!==null)ms-=Math.max(0,performance.now()-game.timerStartedAt);
     else if(!game.suddenDeath&&online.enabled&&index===game.active&&index!==online.slot&&game.turnState===TURN_STATE.ANSWERING&&online.remoteTimerEndsAt)ms=Math.min(ms,online.remoteTimerEndsAt-Date.now());
     return Math.max(0,ms);
@@ -953,18 +999,25 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
       if(!game.over&&game.timerId&&owner!==null&&owner!==undefined&&(runId===game.timerRunId)&&sm<=0)handleSuddenTimeUp(owner,game.timerRunId);
       return;
     }
-    const t1=effectiveTimeMs(0),t2=effectiveTimeMs(1);
-    els.timer1.textContent=formatTime(t1);els.timer2.textContent=formatTime(t2);
-    els.timer1.classList.toggle("danger",t1<=30000);els.timer2.classList.toggle("danger",t2<=30000);
-    // Anillo de tiempo alrededor del rosco (solo visual).
-    {const total=(parseInt(els.timerSelect.value,10)||150)*1000;els.cardMamba.style.setProperty("--time",Math.max(0,Math.min(1,t1/total)));els.cardFacu.style.setProperty("--time",Math.max(0,Math.min(1,t2/total)));els.cardMamba.classList.toggle("danger",t1<=30000);els.cardFacu.classList.toggle("danger",t2<=30000);}
-    // Izquierda: jugador 1. Derecha: jugador 2.
+    const isSolo=game.players.length===1;
+    const total=(Number(game.totalSeconds)||150)*1000;
+    const t1=effectiveTimeMs(0),t2=isSolo?0:effectiveTimeMs(1);
+    els.timer1.textContent=formatTime(t1);
+    els.timer1.classList.toggle("danger",t1<=30000);
+    els.cardMamba.style.setProperty("--time",Math.max(0,Math.min(1,t1/total)));
+    els.cardMamba.classList.toggle("danger",t1<=30000);
     els.orbTimer1.textContent=String(Math.max(0,Math.ceil(t1/1000)));
-    els.orbTimer2.textContent=String(Math.max(0,Math.ceil(t2/1000)));
     els.orbP1.classList.toggle("active-turn",game.active===0);
-    els.orbP2.classList.toggle("active-turn",game.active===1);
     els.orbP1.classList.toggle("danger",t1<=30000);
-    els.orbP2.classList.toggle("danger",t2<=30000);
+    if(!isSolo){
+      els.timer2.textContent=formatTime(t2);
+      els.timer2.classList.toggle("danger",t2<=30000);
+      els.cardFacu.style.setProperty("--time",Math.max(0,Math.min(1,t2/total)));
+      els.cardFacu.classList.toggle("danger",t2<=30000);
+      els.orbTimer2.textContent=String(Math.max(0,Math.ceil(t2/1000)));
+      els.orbP2.classList.toggle("active-turn",game.active===1);
+      els.orbP2.classList.toggle("danger",t2<=30000);
+    }
     const activeMs=game.active===0?t1:t2,activeSec=Math.max(0,Math.ceil(activeMs/1000));
     if(game.turnState===TURN_STATE.ANSWERING&&!host.speaking){
       if(activeMs<=30000&&host2.mode==="idle")setHost("think");
@@ -1019,9 +1072,92 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     els.repeat.hidden=!show;els.repeat.classList.toggle("recovery-visible",show);
     if(show){els.repeat.disabled=false;els.repeat.textContent=online.syncError?"↻ RECONECTAR":"🔊 REINTENTAR AUDIO";}
   }
+  function updateLifelineControls(){
+    if(!els.lifelineBar)return;
+    const show=!!game&&!game.over&&!game.suddenDeath&&!!game.lifelinesEnabled;
+    els.lifelineBar.hidden=!show;
+    if(!show)return;
+    const p=player(),item=currentItem();
+    const hintLeft=Number(p?.lifelines?.hint)||0;
+    const swapLeft=Number(p?.lifelines?.swap)||0;
+    if(els.hintCount)els.hintCount.textContent=String(hintLeft);
+    if(els.swapCount)els.swapCount.textContent=String(swapLeft);
+    const canBase=isMyOnlineTurn()&&!isLocalPaused()&&game.turnState===TURN_STATE.ANSWERING&&!!item;
+    if(els.hintBtn)els.hintBtn.disabled=!(canBase&&hintLeft>0&&!item.hintShown);
+    if(els.swapBtn)els.swapBtn.disabled=!(canBase&&swapLeft>0);
+  }
+  function renderRivalStrip(){
+    if(!els.rivalStripWrap||!els.rivalStripDots)return;
+    if(!game||game.over||game.suddenDeath||game.players.length<2){
+      els.rivalStripWrap.hidden=true;
+      return;
+    }
+    const rivalIdx=1-game.active;
+    const rival=game.players[rivalIdx];
+    if(!rival){els.rivalStripWrap.hidden=true;return;}
+    const names=getDisplayNames(game.players);
+    els.rivalStripWrap.hidden=false;
+    if(els.rivalStripLabel)els.rivalStripLabel.textContent=names[rivalIdx];
+    const items=rival.items||[];
+    els.rivalStripDots.classList.toggle("is-blitz",items.length<=12);
+    els.rivalStripDots.innerHTML=items.map(it=>`<span class="rival-dot ${it.state||"todo"}"></span>`).join("");
+  }
+  function useHintLifeline(){
+    if(!game||game.over||game.suddenDeath||!game.lifelinesEnabled||isLocalPaused()||!isMyOnlineTurn()||game.turnState!==TURN_STATE.ANSWERING)return;
+    const p=player(),item=currentItem();
+    if(!p||!item||item.hintShown||(Number(p.lifelines?.hint)||0)<=0||!Modes)return;
+    item.hintShown=true;
+    p.lifelines.hint=Math.max(0,(Number(p.lifelines.hint)||0)-1);
+    p.lifelinesUsed=(Number(p.lifelinesUsed)||0)+1;
+    const hm=Modes.formatHintMask(item.answer);
+    if(els.hintLine){
+      els.hintLine.textContent=`${hm.masked} · ${hm.letterCount} letras`;
+      els.hintLine.hidden=false;
+    }
+    tone("pass");haptic("pass");
+    updateLifelineControls();
+    scheduleOnlineSync();
+  }
+  function useSwapLifeline(){
+    if(!game||game.over||game.suddenDeath||!game.lifelinesEnabled||isLocalPaused()||!isMyOnlineTurn()||game.turnState!==TURN_STATE.ANSWERING)return;
+    const p=player(),item=currentItem();
+    if(!p||!item||(Number(p.lifelines?.swap)||0)<=0||!Modes)return;
+    const usedAnswers=new Set(game.players.flatMap(pl=>(pl.items||[]).filter(x=>x&&x.answer).map(x=>normalize(x.answer))));
+    const candidate=Modes.pickSwapCandidate(item.letter,ACTIVE_QUESTION_POOL,usedAnswers,normalize,hasFishAudio);
+    if(!candidate){
+      toast("No hay otra definición disponible para esta letra.");
+      return;
+    }
+    pauseTimer();stopRecognition();cancelHostSpeech();
+    const replacement={
+      letter:candidate[0],answer:candidate[1],clue:candidate[2],
+      aliases:Array.isArray(candidate[3])?candidate[3].slice():[],
+      rule:candidate[4]||"EMPIEZA",state:"todo",index:item.index,hintShown:false
+    };
+    p.items[item.index]=replacement;
+    p.lifelines.swap=Math.max(0,(Number(p.lifelines.swap)||0)-1);
+    p.lifelinesUsed=(Number(p.lifelinesUsed)||0)+1;
+    els.text.value="";
+    if(els.hintLine)els.hintLine.hidden=true;
+    prefetchTexts([promptForItem(replacement)]);
+    tone("pass");haptic("pass");
+    toast("Definición cambiada");
+    setTurnState(TURN_STATE.SWITCHING);
+    syncUI();
+    turnPrompt();
+  }
+  function recordTurnEnd(pl){
+    if(!pl||!game)return;
+    pl.turnsTaken=(Number(pl.turnsTaken)||0)+1;
+    if(game.players.length>1&&Modes){
+      const flags=Modes.shouldFlagTrailedBy3(game.players[0],game.players[1]);
+      if(flags.p0Trailed)game.players[0].everTrailedBy3=true;
+      if(flags.p1Trailed)game.players[1].everTrailedBy3=true;
+    }
+  }
   function updateTurnControls(){
     if(!game||game.over)return;
-    updatePauseControl();updateRepeatBubbles();
+    updatePauseControl();updateRepeatBubbles();updateLifelineControls();
     if(game.suddenDeath){updateSuddenControls();return;}
     const answering=game.turnState===TURN_STATE.ANSWERING;
     const mine=isMyOnlineTurn()&&!isLocalPaused();
@@ -1260,7 +1396,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     if(!game||game.over||!speechOn)return;
     const texts=["Correcto.",STREAK5_LEAD,...WRONG_LEADS,"Pasapalabra.",PASS_LEAD,PASS_STREAK_LEAD,"Empate. Vamos a muerte súbita.",...PHRASES.timeout.map(f=>f()),...PHRASES.pending.map(f=>f())];
     upcomingItemsFor(player(),3).forEach(it=>texts.push(promptForItem(it)));
-    upcomingItemsFor(game.players[1-game.active],2).forEach(it=>texts.push(promptForItem(it)));
+    if(game.players.length>1)upcomingItemsFor(game.players[1-game.active],2).forEach(it=>texts.push(promptForItem(it)));
     prefetchTexts(texts);
   }
   async function loadStaticAudio(path,seq){
@@ -1482,7 +1618,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     const label=el.parentElement;if(label)label.dataset.rule=item&&item.rule==="CONTIENE"?"CONTIENE":"EMPIEZA";
   }
   function computeMatchPointText(){
-    if(!game||game.over||game.suddenDeath)return "";
+    if(!game||game.over||game.suddenDeath||game.players.length<2)return "";
     const p0=game.players[0],p1=game.players[1];
     const rem0=p0.done||p0.timedOut?0:p0.items.filter(x=>x.state==="todo"||x.state==="pending").length;
     const rem1=p1.done||p1.timedOut?0:p1.items.filter(x=>x.state==="todo"||x.state==="pending").length;
@@ -1498,27 +1634,53 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
       if(diff+1<=rem0)return `⚡ ${p0.name}: ${diff} para empatar · ${diff+1} para ganar`;
     }else{
       const activeP=player(),remA=game.active===0?rem0:rem1;
-      if(remA===1&&activeP.correct===24)return `🔥 ¡${activeP.name} a 1 letra del Rosco Perfecto!`;
+      const totalItems=activeP.items.length||25;
+      if(remA===1&&activeP.correct===totalItems-1)return `🔥 ¡${activeP.name} a 1 letra del Rosco Perfecto!`;
     }
     return "";
   }
   function syncUI(){
     if(!game||game.over||game.suddenDeath)return;const p=player(),item=currentItem();if(!item)return;
+    const isSolo=game.players.length===1;
     els.game.classList.remove("sudden");
+    els.game.classList.toggle("is-solo",isSolo);
     if(els.suddenStrip)els.suddenStrip.innerHTML="";
-    els.activeName.textContent=p.name;if(els.railPlayer)els.railPlayer.textContent=p.name;els.currentLetter.textContent=item.letter;els.question.textContent=item.clue;if(game.turnState===TURN_STATE.SWITCHING)els.question.classList.add("clue-wait");els.transcript.textContent="Esperando respuesta…";els.text.value="";
-    const cm=currentItemFor(game.players[0]),cf=currentItemFor(game.players[1]);setCenterLetter(els.centerMamba,cm);setCenterLetter(els.centerFacu,cf);
-    els.scoreMamba.textContent=game.players[0].correct;els.scoreFacu.textContent=game.players[1].correct;
-    $("#wrongMamba").textContent=game.players[0].wrong;$("#wrongFacu").textContent=game.players[1].wrong;
+    els.activeName.textContent=game.mode==="daily"?"Desafío del Día":(isSolo?(game.format==="blitz"?"Solo · Relámpago":"Solo · Clásico"):p.name);
+    if(els.railPlayer)els.railPlayer.textContent=p.name;
+    els.currentLetter.textContent=item.letter;
+    els.question.textContent=isLocalPaused()?"Partida en pausa.":item.clue;
+    if(game.turnState===TURN_STATE.SWITCHING&&!isLocalPaused())els.question.classList.add("clue-wait");
+    if(els.hintLine){
+      if(!isLocalPaused()&&item.hintShown&&Modes){
+        const hm=Modes.formatHintMask(item.answer);
+        els.hintLine.textContent=`${hm.masked} · ${hm.letterCount} letras`;
+        els.hintLine.hidden=false;
+      }else{
+        els.hintLine.hidden=true;
+      }
+    }
+    els.transcript.textContent=isLocalPaused()?"Partida en pausa.":"Esperando respuesta…";els.text.value="";
+    const cm=currentItemFor(game.players[0]),cf=isSolo?null:currentItemFor(game.players[1]);
+    setCenterLetter(els.centerMamba,cm);if(!isSolo)setCenterLetter(els.centerFacu,cf);
+    els.scoreMamba.textContent=game.players[0].correct;
+    $("#wrongMamba").textContent=game.players[0].wrong;
+    if(!isSolo){
+      els.scoreFacu.textContent=game.players[1].correct;
+      $("#wrongFacu").textContent=game.players[1].wrong;
+    }
     [els.streak1,els.streak2].forEach((el,i)=>{
-      if(!el)return;const st=game.players[i].okStreak||0;
-      el.hidden=st<2;if(st>=2)el.textContent="🔥"+st;
+      if(!el)return;
+      const pp=game.players[i];
+      const st=pp?pp.okStreak||0:0;
+      el.hidden=!pp||st<2;if(pp&&st>=2)el.textContent="🔥"+st;
     });
     const fx=lastChipFx;lastChipFx=null;
     ["Mamba","Facu"].forEach((slot,idx)=>{
-      const pp=game.players[idx];$("#stats"+slot).textContent=`${pp.correct} bien · ${pp.wrong} mal · ${pp.items.filter(x=>x.state==="pending").length} pendientes`;
+      const pp=game.players[idx];if(!pp)return;
+      $("#stats"+slot).textContent=`${pp.correct} bien · ${pp.wrong} mal · ${pp.items.filter(x=>x.state==="pending").length} pendientes`;
       document.querySelectorAll(`.letter-chip[data-player="${slot}"]`).forEach(chip=>{
-        const it=pp.items[Number(chip.dataset.index)];chip.className="letter-chip";
+        const it=pp.items[Number(chip.dataset.index)];if(!it)return;
+        chip.className="letter-chip";
         if(it.state==="disabled"){chip.classList.add("disabled");chip.title="Audio nuevo pendiente";}else chip.removeAttribute("title");
         if(it.state==="correct")chip.classList.add("correct");if(it.state==="wrong")chip.classList.add("wrong");if(it.state==="pending")chip.classList.add("pending");
         if(idx===game.active&&it.index===item.index&&visualHoldOwner===null)chip.classList.add("current");
@@ -1528,8 +1690,10 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
         chip.setAttribute("aria-label",it.letter+", "+st);
       });
     });
-    const visibleSlot=visualHoldOwner!==null?visualHoldOwner:game.active;
-    els.cardMamba.classList.toggle("active",visibleSlot===0);els.cardFacu.classList.toggle("active",visibleSlot===1);renderTimers();
+    const visibleSlot=isSolo?0:(visualHoldOwner!==null?visualHoldOwner:game.active);
+    els.cardMamba.classList.toggle("active",visibleSlot===0);els.cardFacu.classList.toggle("active",!isSolo&&visibleSlot===1);
+    renderTimers();
+    renderRivalStrip();
     [els.timer1,els.timer2].forEach((el,i)=>el.closest(".score").classList.toggle("active-score",game.active===i));
     els.activeMeta.textContent=(p.phase==="first"?"Primera vuelta":"Pendientes")+" · "+formatTime(effectiveTimeMs(game.active))+" restantes"+(online.enabled?" · ONLINE":"");
     if(els.matchPoint){const mp=computeMatchPointText();els.matchPoint.hidden=!mp;els.matchPoint.textContent=mp;}
@@ -1557,9 +1721,9 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     const norm=normalize(answer);
     if(norm==="pasapalabra"||norm==="pasa palabra"){doPass(true);return;}
 
-    const previousOwner=game.active;
+    const previousOwner=game.active,isSolo=game.players.length===1;
     if(isCorrect(item,answer)){
-      const pl=player();item.state="correct";pl.correct++;pl.okStreak++;pl.passStreak=0;
+      const pl=player();item.state="correct";pl.correct++;pl.okStreak++;pl.maxStreak=Math.max(pl.maxStreak||0,pl.okStreak);pl.passStreak=0;
       lastChipFx={slot:previousOwner,index:item.index,kind:"correct"};
       const okLead=pickOkLead(pl.okStreak);advanceWithinPlayer();
       tone("good",pl.okStreak);haptic("good");
@@ -1567,22 +1731,29 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
       const next=currentItem();setTurnState(TURN_STATE.SWITCHING);
       if(next){syncUI();turnPrompt(okLead);}
       else{
+        recordTurnEnd(pl);
+        if(isSolo){finishGame();return;}
         const other=1-previousOwner;
         if(currentItemFor(game.players[other])){game.active=other;triggerVisualHold(previousOwner);syncUI();turnPrompt(okLead,true);}
         else finishOrSudden();
       }
     }else{
-      item.state="wrong";player().wrong++;player().okStreak=0;player().passStreak=0;
+      const pl=player();item.state="wrong";pl.wrong++;pl.okStreak=0;pl.passStreak=0;
       lastChipFx={slot:previousOwner,index:item.index,kind:"wrong"};
-      advanceWithinPlayer();tone("bad");haptic("bad");
-      const expected=item.answer,wrongLead=pickWrongLead(),other=1-previousOwner;
+      advanceWithinPlayer();recordTurnEnd(pl);tone("bad");haptic("bad");
+      const expected=item.answer,wrongLead=pickWrongLead();
       showFeedback("bad","INCORRECTO","ERA: "+expected.toUpperCase(),1150);setTurnState(TURN_STATE.SWITCHING);
-      const otherItem=currentItemFor(game.players[other]);
+      if(isSolo){
+        if(currentItemFor(pl)){syncUI();turnPrompt(wrongLead);}
+        else finishGame();
+        return;
+      }
+      const other=1-previousOwner,otherItem=currentItemFor(game.players[other]);
       if(otherItem){
         // El estado cambia al instante pero el rosco saliente se sostiene ~500ms mientras arranca el cue.
         game.active=other;triggerVisualHold(previousOwner);syncUI();
         turnPrompt(wrongLead,true);
-      }else if(currentItemFor(game.players[previousOwner])){
+      }else if(currentItemFor(pl)){
         game.active=previousOwner;syncUI();turnPrompt(wrongLead);
       }else finishOrSudden();
     }
@@ -1590,24 +1761,35 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
   function doPass(fromValidation=false){
     if(!game||game.over||isLocalPaused()||game.suddenDeath||!isMyOnlineTurn()||(!fromValidation&&game.turnState!==TURN_STATE.ANSWERING))return;
     if(!answerTimeAvailable())return;
-    const previousOwner=game.active;
+    const previousOwner=game.active,isSolo=game.players.length===1;
     setTurnState(TURN_STATE.VALIDATING);stopRecognition();const p=player(),item=currentItem();if(!item)return;item.state="pending";
     lastChipFx={slot:previousOwner,index:item.index,kind:"pending"};
     if(p.phase==="first")p.cursor++;else if(p.pendingQueue.length){const idx=p.pendingQueue.shift();p.pendingQueue.push(idx);}
-    p.okStreak=0;p.passStreak++;const passLead=pickPassLead(p.passStreak);
-    tone("pass");haptic("pass");showFeedback("pass","PASAPALABRA","",380);setTurnState(TURN_STATE.SWITCHING);const other=1-previousOwner;
+    p.okStreak=0;p.passStreak++;p.passCount=(Number(p.passCount)||0)+1;recordTurnEnd(p);
+    const passLead=pickPassLead(p.passStreak);
+    tone("pass");haptic("pass");showFeedback("pass","PASAPALABRA","",380);setTurnState(TURN_STATE.SWITCHING);
+    if(isSolo){
+      if(currentItemFor(p)){syncUI();turnPrompt(passLead);}
+      else finishGame();
+      return;
+    }
+    const other=1-previousOwner;
     if(currentItemFor(game.players[other])){game.active=other;triggerVisualHold(previousOwner);syncUI();turnPrompt(passLead);}
     else if(currentItemFor(p)){syncUI();turnPrompt(passLead);}else finishOrSudden();
   }
   function handleTimeUp(owner,runId){
     if(!game||game.over||game.suddenDeath||owner!==game.timerOwner||owner!==game.active||runId!==game.timerRunId)return;
-    pauseTimer();setTurnState(TURN_STATE.SWITCHING);stopRecognition();cancelHostSpeech();tone("timeout");haptic("bad");showFeedback("timeout","TIEMPO","",800);const p=game.players[owner];p.timeMs=0;p.timedOut=true;p.done=true;toast("Tiempo terminado: "+p.name);
-    const lead=pick(PHRASES.timeout)(p.name),other=1-owner;
+    pauseTimer();setTurnState(TURN_STATE.SWITCHING);stopRecognition();cancelHostSpeech();tone("timeout");haptic("bad");showFeedback("timeout","TIEMPO","",800);
+    const p=game.players[owner];p.timeMs=0;p.timedOut=true;p.done=true;recordTurnEnd(p);toast("Tiempo terminado: "+p.name);
+    const lead=pick(PHRASES.timeout)(p.name);
+    if(game.players.length===1){hostSpeak(lead);finishGame();return;}
+    const other=1-owner;
     if(currentItemFor(game.players[other])){game.active=other;triggerVisualHold(owner);syncUI();turnPrompt(lead,true);}
     else{hostSpeak(lead);finishOrSudden();}
   }
   function finishOrSudden(){
     pauseTimer();
+    if(game.players.length===1){finishGame();return;}
     if(currentItemFor(game.players[0])||currentItemFor(game.players[1])){
       if(!currentItem()){const prev=game.active;game.active=1-prev;triggerVisualHold(prev);syncUI();turnPrompt("Pasapalabra.");}
       return;
@@ -1658,6 +1840,9 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     const p=player(),q=game.suddenQuestion;if(!q)return;
     els.game.classList.add("sudden");
     if(els.matchPoint)els.matchPoint.hidden=true;
+    if(els.hintLine)els.hintLine.hidden=true;
+    if(els.rivalStripWrap)els.rivalStripWrap.hidden=true;
+    updateLifelineControls();
     els.activeName.textContent=p.name+" · Muerte súbita";els.activeMeta.textContent="Ronda "+game.suddenRound+" · 15 s por pregunta";
     els.currentLetter.textContent=q.letter;setCenterLetter(game.active===0?els.centerMamba:els.centerFacu,q);els.question.textContent=q.clue;els.text.value="";
     if(game.turnState===TURN_STATE.ANSWERING)els.transcript.textContent=document.body.classList.contains("no-voice")?"Respondé por texto o dictado del teclado.":"Tocá RESPONDER para hablar, o escribí.";
@@ -2194,7 +2379,39 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     const a=els.name1.value;els.name1.value=els.name2.value;els.name2.value=a;savePrefs();
   }
 
-  function newGame(n1,n2,seconds){return {matchId:crypto.randomUUID(),players:[makePlayer("Mamba",n1,seconds),makePlayer("Facu",n2,seconds)],active:0,suddenDeath:false,suddenQuestion:null,suddenRound:0,suddenScores:[0,0],suddenHistory:[[],[]],suddenTimeMs:SUDDEN_LIMIT_MS,reserveUsed:new Set(),over:false,turnState:TURN_STATE.SWITCHING,turnToken:0,timerId:null,timerStartedAt:null,timerOwner:null,timerRunId:0};}
+  function newGame(configOrN1,n2,legacySeconds){
+    const cfg=(configOrN1&&typeof configOrN1==="object")
+      ?configOrN1
+      :{mode:"local",format:"classic",names:[configOrN1||"Jugador 1",n2||"Jugador 2"],seconds:legacySeconds||150,lifelinesEnabled:false,dailyKey:null};
+    const mode=cfg.mode||"local";
+    const format=mode==="daily"?"classic":(cfg.format==="blitz"?"blitz":"classic");
+    const totalSeconds=mode==="daily"?150:(format==="blitz"?60:(Number(cfg.seconds)||150));
+    const lifelinesEnabled=mode==="daily"?false:Boolean(cfg.lifelinesEnabled);
+    const dailyKey=mode==="daily"?(cfg.dailyKey||(Modes?Modes.localDateKey():"")):null;
+    const lettersList=(format==="blitz"&&Modes)?Modes.pickBlitzLetters(LETTERS,10):LETTERS;
+    let players;
+    if(mode==="daily"){
+      const dailyItems=Modes?Modes.buildDailyRosco(dailyKey,LETTERS,ACTIVE_QUESTION_POOL,hasFishAudio):[];
+      const nm=(cfg.names&&cfg.names[0])||"Jugador";
+      players=[makePlayer("Daily",nm,150,LETTERS,false,dailyItems)];
+    }else if(mode==="solo"){
+      const nm=(cfg.names&&cfg.names[0])||"Jugador";
+      players=[makePlayer("Solo",nm,totalSeconds,lettersList,lifelinesEnabled)];
+    }else{
+      const nm1=(cfg.names&&cfg.names[0])||"Jugador 1",nm2=(cfg.names&&cfg.names[1])||"Jugador 2";
+      players=[
+        makePlayer("Mamba",nm1,totalSeconds,lettersList,lifelinesEnabled),
+        makePlayer("Facu",nm2,totalSeconds,lettersList,lifelinesEnabled)
+      ];
+    }
+    return {
+      matchId:crypto.randomUUID(),mode,format,totalSeconds,lifelinesEnabled,dailyKey,starter:0,
+      players,active:0,suddenDeath:false,suddenQuestion:null,suddenRound:0,
+      suddenScores:[0,0],suddenHistory:[[],[]],suddenTimeMs:SUDDEN_LIMIT_MS,
+      reserveUsed:new Set(),over:false,turnState:TURN_STATE.SWITCHING,turnToken:0,
+      timerId:null,timerStartedAt:null,timerOwner:null,timerRunId:0
+    };
+  }
   function getDisplayNames(players){
     const base=(players||[]).map((p,i)=>((p&&p.name)||`Jugador ${i+1}`).trim()||`Jugador ${i+1}`);
     if(base.length<2)return [base[0]||"Jugador 1",base[1]||"Jugador 2"];
@@ -2211,9 +2428,16 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     if(!online.enabled||!game?.over)return;
     if(online.role!=="host"){toast("El anfitrión inicia la revancha.");return;}
     if(online.inFlight){toast("Esperando confirmación del resultado.");return;}
-    const [n1,n2]=game.players.map(p=>p.name),seconds=parseInt(els.timerSelect.value,10)||150;
+    const [n1,n2]=game.players.map(p=>p.name);
+    const roomSet=online.lastRoom?.game_state?.settings||{};
+    const format=game.format||roomSet.format||"classic";
+    const seconds=format==="blitz"?60:(game.totalSeconds||Number(roomSet.seconds)||150);
+    const lifelinesEnabled=game.lifelinesEnabled!==undefined?Boolean(game.lifelinesEnabled):Boolean(roomSet.lifelines);
     const nextStarter=1-(Number(game.starter)||0);
-    stopRecognition();cancelHostSpeech();resetQuestionDraw();game=newGame(n1,n2,seconds);game.active=nextStarter;game.starter=nextStarter;rememberQuestionDraw();online.lastPromptKey=null;online.lastTurnStartSnapshot=null;online.authority=online.slot===nextStarter;online.syncError=false;
+    stopRecognition();cancelHostSpeech();resetQuestionDraw();
+    game=newGame({mode:"online",format,names:[n1,n2],seconds,lifelinesEnabled});
+    game.active=nextStarter;game.starter=nextStarter;rememberQuestionDraw();
+    online.lastPromptKey=null;online.lastTurnStartSnapshot=null;online.authority=online.slot===nextStarter;online.syncError=false;
     showGameNames();els.lobby.hidden=true;els.end.hidden=true;els.game.hidden=false;renderRoscos();syncUI();
     online.authority=true;scheduleOnlineSync();await onlineSyncNow();online.authority=online.slot===nextStarter;
     const started=game;await playMatchIntro("online",started);if(game===started&&isMyOnlineTurn())turnPrompt();
@@ -2231,11 +2455,13 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     stopRecognition();pauseTimer();cancelHostSpeech();await unlockAudio();host.fishUnavailable=false;
     if(reset!==resetSequence)return;
     if(swapStarter)swapLobbyNames();else savePrefs();
-    const n1=(els.name1.value||"").trim()||"Jugador 1",n2=(els.name2.value||"").trim()||"Jugador 2",seconds=parseInt(els.timerSelect.value,10)||150;
+    const n1=(els.name1.value||"").trim()||"Jugador 1",n2=(els.name2.value||"").trim()||"Jugador 2";
+    const cfg=getLobbySettings("local");
     resetQuestionDraw();
-    game=newGame(n1,n2,seconds);
+    game=newGame({mode:"local",format:cfg.format,names:[n1,n2],seconds:cfg.seconds,lifelinesEnabled:cfg.lifelines});
     rememberQuestionDraw();
     applyDisplayNames(game.players);
+    els.game.classList.remove("is-paused");
     els.lobby.hidden=true;els.end.hidden=true;els.game.hidden=false;renderRoscos();syncUI();
     if(withCountdown){
       const instance=game,overlay=document.querySelector("#startCountdown");game.countingDown=true;updatePauseControl();overlay.hidden=false;
@@ -2247,7 +2473,6 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     }
     if(document.hidden){game.paused=true;updatePauseControl();updateTurnControls();return;}
     const started=game;
-    // Primera partida: solo la bienvenida (sin encadenar dos intros). Revanchas: intro corta.
     const firstIntro=withCountdown&&!generalIntroPlayed;
     if(withCountdown){await playMatchIntro("general",started);if(game!==started)return;}
     if(!firstIntro)await playMatchIntro("solo",started);
@@ -2255,13 +2480,71 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     turnPrompt();
   }
 
+  async function startSoloGame(kind="solo"){
+    await audioMapsReady;
+    const isDaily=kind==="daily";
+    if(isDaily&&Modes){
+      const daily=Modes.getDailyState(localStorage,Modes.localDateKey());
+      if(daily.todayEntry){toast("Ya completaste el Desafío del Día de hoy.");refreshLobbyCards();return;}
+    }
+    const reset=++resetSequence;
+    clearVisualHold();clearOnlineSession();
+    if(online.channel&&sb){try{await sb.removeChannel(online.channel);}catch(e){}}
+    if(reset!==resetSequence)return;
+    online.session++;clearTimeout(online.pollTimer);clearTimeout(online.syncTimer);clearInterval(online.remoteTick);online.ownOps.clear();online.confirmedOps.clear();online.lastPromptKey=null;online.lastTurnStartSnapshot=null;
+    Object.assign(online,{authority:false,dirty:false,pending:null,inFlight:false,syncError:false,enabled:false,role:null,slot:null,code:null,token:null,version:0,channel:null,applying:false,remoteTimerEndsAt:null});
+    stopRecognition();pauseTimer();cancelHostSpeech();await unlockAudio();host.fishUnavailable=false;
+    if(reset!==resetSequence)return;
+    savePrefs();
+    const soloName=(els.soloName?.value||els.name2?.value||"Jugador").trim()||"Jugador";
+    if(isDaily){
+      const todayKey=Modes?Modes.localDateKey():"";
+      game=newGame({mode:"daily",format:"classic",names:[soloName],seconds:150,lifelinesEnabled:false,dailyKey:todayKey});
+    }else{
+      const cfg=getLobbySettings("solo");
+      resetQuestionDraw();
+      game=newGame({mode:"solo",format:cfg.format,names:[soloName],seconds:cfg.seconds,lifelinesEnabled:cfg.lifelines});
+      rememberQuestionDraw();
+    }
+    applyDisplayNames(game.players);
+    els.game.classList.remove("is-paused");
+    els.lobby.hidden=true;els.end.hidden=true;els.game.hidden=false;renderRoscos();syncUI();
+    const instance=game,overlay=document.querySelector("#startCountdown");game.countingDown=true;updatePauseControl();overlay.hidden=false;
+    for(const number of [3,2,1]){
+      overlay.textContent=number;await new Promise(resolve=>setTimeout(resolve,650));
+      if(game!==instance){overlay.hidden=true;return;}
+    }
+    overlay.hidden=true;game.countingDown=false;updatePauseControl();
+    if(document.hidden){game.paused=true;updatePauseControl();updateTurnControls();return;}
+    const started=game;
+    await playMatchIntro("solo",started);
+    if(game!==started)return;
+    turnPrompt();
+  }
+
   els.start.addEventListener("click",async()=>{
     els.start.disabled=true;els.start.textContent="PREPARANDO SONIDO…";
     await primeAV();
-    els.start.textContent="✓ LISTO";
+    els.start.textContent="JUGAR LOCAL";
     els.start.disabled=false;
     await resetGame(true,false);
   });
+  if(els.soloStartBtn)els.soloStartBtn.addEventListener("click",async()=>{
+    els.soloStartBtn.disabled=true;els.soloStartBtn.textContent="PREPARANDO SONIDO…";
+    await primeAV();
+    els.soloStartBtn.textContent="JUGAR SOLO";
+    els.soloStartBtn.disabled=false;
+    await startSoloGame("solo");
+  });
+  if(els.dailyStartBtn)els.dailyStartBtn.addEventListener("click",async()=>{
+    els.dailyStartBtn.disabled=true;els.dailyStartBtn.textContent="PREPARANDO SONIDO…";
+    await primeAV();
+    els.dailyStartBtn.textContent="JUGAR HOY";
+    els.dailyStartBtn.disabled=false;
+    await startSoloGame("daily");
+  });
+  if(els.hintBtn)els.hintBtn.addEventListener("click",useHintLifeline);
+  if(els.swapBtn)els.swapBtn.addEventListener("click",useSwapLifeline);
   els.playAgain.addEventListener("click",()=>{if(online.enabled){onlineRematch();}else resetGame(false,true);});
   if(els.swapNames)els.swapNames.addEventListener("click",swapLobbyNames);
   [els.name1,els.name2,els.onlineName,els.soloName].forEach(inp=>{
@@ -2333,7 +2616,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     await copyInvitation(url,"Enlace");
   });
   els.roomCodeInput.addEventListener("input",()=>{els.roomCodeInput.value=els.roomCodeInput.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);});
-  els.restart.addEventListener("click",()=>{if(online.enabled){toast("En online, salí y creá una sala nueva.");return;}if(confirm("¿Reiniciar la partida?"))resetGame(false,false);});
+  els.restart.addEventListener("click",()=>{const menu=document.querySelector(".options-menu-wrap");if(menu)menu.open=false;if(online.enabled){toast("En online, salí y creá una sala nueva.");return;}if(game?.mode==="daily"){toast("El Desafío del Día no se puede reiniciar.");return;}if(confirm("¿Reiniciar la partida?")){if(game?.mode==="solo")startSoloGame("solo");else resetGame(false,false);}});
   document.querySelector("#pauseGame").addEventListener("click",toggleGamePause);
   els.pass.addEventListener("click",()=>doPass());
   if(els.railPass)els.railPass.addEventListener("click",()=>{if(!els.pass.disabled)els.pass.click();});
@@ -2412,15 +2695,17 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
       const reservedQuestionHeight=window.innerWidth<=760?Math.min(height,86):height;
       els.question.style.minHeight=Math.ceil(reservedQuestionHeight)+"px";
     }
-    const visibleSlot=visualHoldOwner!==null?visualHoldOwner:game.active;
+    const visibleSlot=game.players.length===1?0:(visualHoldOwner!==null?visualHoldOwner:game.active);
     const card=visibleSlot===0?els.cardMamba:els.cardFacu;
+    const itemCount=game.players[visibleSlot]?.items?.length||25;
+    const isBlitz=itemCount<=12;
     const verticalInset=window.innerWidth<=760?16:24;
     const board=els.game.querySelector(".boards"),metrics=board.querySelector(".stage-metrics");
     const head=card.querySelector(".player-head"),height=board.clientHeight-(metrics?.offsetHeight||0)-(head?.offsetHeight||0)-verticalInset;
     const size=Math.max(0,Math.min(card.clientWidth-16,height));
     if(size===0)return;
     card.style.setProperty("--ring-size",size+"px");
-    card.style.setProperty("--chip-size",Math.min(30,size*.075)+"px");
+    card.style.setProperty("--chip-size",(isBlitz?Math.min(40,size*.128):Math.min(31,size*.092))+"px");
     card.style.setProperty("--center-letter-size",Math.min(54,size*.17)+"px");
     card.style.setProperty("--center-name-size",Math.min(18,size*.063)+"px");
   }
