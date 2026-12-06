@@ -9,10 +9,10 @@
 
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#F3E9D8" />
+<meta name="theme-color" content="#121212" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
 <meta name="apple-mobile-web-app-title" content="MAMBAPALABRA" />
 <meta name="format-detection" content="telephone=no" />
 
@@ -21,11 +21,11 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="description" content="Mambapalabra: el juego del rosco para jugar solo o de a dos, con definiciones, voz y desafío diario." />
-<meta name="mambapalabra-version" content="B1.13.2-MESA-V2">
+<meta name="mambapalabra-version" content="B1.13.3-CABINA">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
 <div class="app">
@@ -33,19 +33,14 @@
     <div class="game-brand">
       <span class="brand-tile" aria-hidden="true">
         <svg viewBox="0 0 64 64" width="32" height="32" fill="none" aria-hidden="true">
-          <rect x="3" y="4.5" width="58" height="57" rx="14" fill="#C9B290"/>
-          <rect x="3" y="2.5" width="58" height="56" rx="14" fill="#E8DBC4" stroke="#17171A" stroke-width="2.8"/>
-          <rect x="7.5" y="7" width="49" height="47" rx="10" fill="none" stroke="#FAF7F1" stroke-width="1.8" stroke-opacity="0.82"/>
-          <circle cx="20.5" cy="14.5" r="3.4" fill="#179660" stroke="#17171A" stroke-width="1.5"/>
-          <circle cx="32" cy="12.5" r="3.8" fill="#DE4231" stroke="#17171A" stroke-width="1.5"/>
-          <circle cx="43.5" cy="14.5" r="3.4" fill="#E5A016" stroke="#17171A" stroke-width="1.5"/>
-          <path d="M17.5 47V25H23.6L32 37.9L40.4 25H46.5V47H40.8V33.9L33.9 44.4H30.1L23.2 33.9V47H17.5Z" fill="#17171A"/>
+          <circle cx="32" cy="32" r="30" fill="#1ED760"/>
+          <path d="M18.5 45.5V19.5H25.2L32 31.6L38.8 19.5H45.5V45.5H39.4V30.1L33.9 39.8H30.1L24.6 30.1V45.5H18.5Z" fill="#0A0A0A"/>
         </svg>
       </span>
-      <span>MAMBAPALABRA</span>
+      <span>Mambapalabra</span>
     </div>
     <div class="top-actions">
-      <span id="voiceStatus" class="voice-status">🎙 Conductor</span>
+      <span id="voiceStatus" class="voice-status">Conductor</span>
       <button id="pauseGame" class="top-pause" type="button" aria-pressed="false" aria-label="Pausar partida" hidden>Ⅱ</button>
       <details class="options-menu-wrap">
         <summary aria-label="Opciones" title="Opciones">
@@ -53,11 +48,11 @@
         </summary>
         <div class="options-menu">
           <button id="soundBtn" type="button" aria-pressed="true">Voz ON</button>
-          <button id="spicyBtn" type="button" aria-pressed="true">🌶 Conductor: Picante</button>
-          <button id="musicBtn" type="button" aria-pressed="false">♫ OFF</button>
-          <button id="fxBtn" type="button" aria-pressed="true">🎵 FX ON</button>
-          <button id="restartBtn" type="button" class="btn-restart" aria-label="Reiniciar partida">↻ Reiniciar</button>
-          <button id="backToLobbyMenuBtn" type="button" class="btn-lobby-back">← Volver al lobby</button>
+          <button id="spicyBtn" type="button" aria-pressed="true">Conductor: Picante</button>
+          <button id="musicBtn" type="button" aria-pressed="false">Música OFF</button>
+          <button id="fxBtn" type="button" aria-pressed="true">FX ON</button>
+          <button id="restartBtn" type="button" class="btn-restart" aria-label="Reiniciar partida">Reiniciar partida</button>
+          <button id="backToLobbyMenuBtn" type="button" class="btn-lobby-back">Volver al lobby</button>
         </div>
       </details>
     </div>
@@ -65,26 +60,11 @@
 
   <section id="lobby" class="card lobby">
     <div id="lobbyCover" class="lobby-cover">
-      <div class="lobby-header">
-        <div class="lobby-monogram" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="74" height="74" fill="none" aria-hidden="true">
-            <rect x="3" y="4.5" width="58" height="57" rx="14" fill="#C9B290"/>
-            <rect x="3" y="2.5" width="58" height="56" rx="14" fill="#E8DBC4" stroke="#17171A" stroke-width="2.5"/>
-            <rect x="7.5" y="7" width="49" height="47" rx="10" fill="none" stroke="#FAF7F1" stroke-width="1.75" stroke-opacity="0.82"/>
-            <circle cx="20.5" cy="14.5" r="3.4" fill="#179660" stroke="#17171A" stroke-width="1.4"/>
-            <circle cx="32" cy="12.5" r="3.8" fill="#DE4231" stroke="#17171A" stroke-width="1.4"/>
-            <circle cx="43.5" cy="14.5" r="3.4" fill="#E5A016" stroke="#17171A" stroke-width="1.4"/>
-            <path d="M17.5 47V25H23.6L32 37.9L40.4 25H46.5V47H40.8V33.9L33.9 44.4H30.1L23.2 33.9V47H17.5Z" fill="#17171A"/>
-          </svg>
-        </div>
-        <div class="lobby-title-block">
-          <h1>MAMBAPALABRA</h1>
-          <p class="lobby-subtitle" role="status">El rosco en mesa · 522 definiciones con voz</p>
-        </div>
-      </div>
+      <h1 class="sr-only">Mambapalabra</h1>
 
       <div class="cover-deck">
         <article id="dailyCard" class="daily-card">
+          <div class="daily-ring-deco" aria-hidden="true"></div>
           <div class="daily-card-head">
             <div class="daily-badges">
               <span id="dailyDateBadge" class="stamp-pill">HOY</span>
@@ -92,46 +72,55 @@
             </div>
           </div>
           <h2>Desafío del Día</h2>
-          <p id="dailyStatusText" class="daily-status">Mismo rosco de 25 letras para todos · 150 s · Sin comodines.</p>
+          <p id="dailyStatusText" class="daily-status">El mismo rosco de 25 letras para todos. 150 segundos, voz en vivo y sin comodines.</p>
           <div class="daily-actions">
-            <button id="dailyStartBtn" class="btn-daily-cta" type="button">JUGAR HOY →</button>
+            <button id="dailyStartBtn" class="btn-daily-cta" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              <span>JUGAR HOY</span>
+            </button>
             <button id="dailyShareBtn" class="btn-primary-sm" type="button" hidden>COMPARTIR RESULTADO</button>
             <button id="dailyReviewBtn" class="btn-secondary-sm" type="button" hidden>VER REPASO</button>
           </div>
         </article>
 
-        <div class="cover-duo-grid">
-          <button type="button" class="cover-mode-tile" data-open-mode="local">
-            <span class="cover-tile-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </span>
-            <span class="cover-tile-copy">
+        <div class="cover-section-label">Elegí tu partida</div>
+
+        <div class="cover-track-list">
+          <button type="button" class="cover-track-row" data-open-mode="local">
+            <span class="cover-track-copy">
               <strong>1 vs 1 Local</strong>
-              <span>Dos en este celular</span>
+              <span>Dos jugadores en este celular</span>
+            </span>
+            <span class="cover-track-orb" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg>
             </span>
           </button>
 
-          <button type="button" class="cover-mode-tile" data-open-mode="online">
-            <span class="cover-tile-top">
-              <span class="cover-tile-icon is-online" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M8.5 8.5a5 5 0 0 0 0 7"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
-              </span>
-              <span id="coverResumeBadge" class="cover-resume-pill" hidden>Activa</span>
+          <button type="button" class="cover-track-row is-online" data-open-mode="online">
+            <span class="cover-track-copy">
+              <strong>1 vs 1 Online <span id="coverResumeBadge" class="cover-resume-pill" hidden>Activa</span></strong>
+              <span>Creá una sala o unite con código</span>
             </span>
-            <span class="cover-tile-copy">
-              <strong>1 vs 1 Online</strong>
-              <span>Creá o unite a sala</span>
+            <span class="cover-track-orb is-online" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M8.2 8.2a5.5 5.5 0 0 0 0 7.6"/><path d="M15.8 8.2a5.5 5.5 0 0 1 0 7.6"/></svg>
+            </span>
+          </button>
+
+          <button type="button" class="cover-track-row is-solo" data-open-mode="solo">
+            <span class="cover-track-copy">
+              <strong>Solo Libre</strong>
+              <span>Clásico 25 o Relámpago 10 en 60 s</span>
+            </span>
+            <span class="cover-solo-right">
+              <span id="coverSoloBestBadge" class="stamp-pill streak">Tu récord</span>
+              <span class="cover-track-orb" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+              </span>
             </span>
           </button>
         </div>
 
-        <button type="button" class="cover-solo-tile" data-open-mode="solo">
-          <span class="cover-solo-copy">
-            <strong>Solo Libre</strong>
-            <span>Clásico 25 o Relámpago 10 · 60 s</span>
-          </span>
-          <span id="coverSoloBestBadge" class="stamp-pill streak">Tu récord →</span>
-        </button>
+        <p class="lobby-subtitle" role="status">522 definiciones con voz · 25 letras</p>
       </div>
     </div>
 
@@ -145,12 +134,12 @@
         <div class="setup-grid">
           <div class="setup-names-row">
             <div class="setup-field">
-              <label for="name1">EMPIEZA (J1)</label>
+              <label for="name1">Empieza (J1)</label>
               <input id="name1" maxlength="18" value="Mamba" placeholder="Jugador 1" autocomplete="nickname">
             </div>
             <button id="swapNamesBtn" class="swap-names-btn" type="button" aria-label="Invertir quién empieza" title="Invertir quién empieza">⇄</button>
             <div class="setup-field">
-              <label for="name2">JUGADOR 2</label>
+              <label for="name2">Jugador 2</label>
               <input id="name2" maxlength="18" value="Facu" placeholder="Jugador 2" autocomplete="off">
             </div>
           </div>
@@ -161,7 +150,7 @@
           </div>
 
           <div id="localTimerWrap" class="setup-field timer-field">
-            <label for="timerSelect">TIEMPO POR JUGADOR</label>
+            <label for="timerSelect">Tiempo por jugador</label>
             <select id="timerSelect">
               <option value="120">120 segundos</option>
               <option value="150" selected>150 segundos</option>
@@ -191,7 +180,7 @@
           </div>
 
           <div id="onlineTimerWrap" class="setup-field timer-field">
-            <label for="onlineTimerSelect">TIEMPO POR JUGADOR</label>
+            <label for="onlineTimerSelect">Tiempo por jugador</label>
             <select id="onlineTimerSelect">
               <option value="120">120 segundos</option>
               <option value="150" selected>150 segundos</option>
@@ -215,11 +204,11 @@
         </div>
         <button id="resumeOnlineBtn" type="button" hidden>Recuperar partida online</button>
         <div id="onlinePanel" class="online-card" hidden>
-          <div class="online-top"><strong>TU SALA</strong><span id="onlineLive" class="online-live">ONLINE</span></div>
-          <label for="onlineName">TU NOMBRE</label>
+          <div class="online-top"><strong>Tu sala</strong><span id="onlineLive" class="online-live">ONLINE</span></div>
+          <label for="onlineName">Tu nombre</label>
           <input id="onlineName" maxlength="18" placeholder="Tu nombre" autocomplete="nickname">
           <div id="joinRow" class="online-row" hidden>
-            <input id="roomCodeInput" maxlength="6" placeholder="CÓDIGO">
+            <input id="roomCodeInput" maxlength="6" placeholder="CÓDIGO" aria-label="Código de sala">
             <button id="joinOnlineBtn" type="button">ENTRAR</button>
           </div>
           <div id="roomInfo" class="online-badge" hidden>
@@ -235,7 +224,7 @@
       <div id="tabSolo" class="tab-panel" role="region" aria-label="Configuración Solo Libre" hidden>
         <div class="setup-grid">
           <div class="setup-field timer-field">
-            <label for="soloName">TU NOMBRE</label>
+            <label for="soloName">Tu nombre</label>
             <input id="soloName" maxlength="18" value="Facu" placeholder="Tu nombre" autocomplete="nickname">
           </div>
 
@@ -245,7 +234,7 @@
           </div>
 
           <div id="soloTimerWrap" class="setup-field timer-field">
-            <label for="soloTimerSelect">TIEMPO</label>
+            <label for="soloTimerSelect">Tiempo</label>
             <select id="soloTimerSelect">
               <option value="120">120 segundos</option>
               <option value="150" selected>150 segundos</option>
@@ -315,7 +304,21 @@
         </div>
       </article>
 
-      <div class="stage-metrics"><div class="player-time"><div id="orbP1" class="time-orb"><strong id="orbTimer1">150</strong></div><span id="orbName1" class="orb-name">Mamba</span></div><div class="player-time"><div id="orbP2" class="time-orb"><strong id="orbTimer2">150</strong></div><span id="orbName2" class="orb-name">Facu</span></div></div>
+      <div class="stage-metrics" aria-label="Tiempo y aciertos del turno actual">
+        <div id="hudTimeOrb" class="hud-orb hud-orb--time" aria-label="Segundos restantes">
+          <strong id="hudTimeVal">150</strong>
+          <span>SEG</span>
+        </div>
+        <div id="hudTurnPill" class="hud-turn-pill" aria-live="polite">
+          <span id="hudTurnName">Mamba</span>
+          <span id="hudTurnStreak" class="hud-turn-streak" hidden></span>
+        </div>
+        <div id="hudCorrectOrb" class="hud-orb hud-orb--correct" aria-label="Palabras correctas">
+          <strong id="hudCorrectVal">0</strong>
+          <span>BIEN</span>
+        </div>
+        <div class="legacy-orbs" hidden><div id="orbP1" class="time-orb"><strong id="orbTimer1">150</strong></div><span id="orbName1" class="orb-name">Mamba</span><div id="orbP2" class="time-orb"><strong id="orbTimer2">150</strong></div><span id="orbName2" class="orb-name">Facu</span></div>
+      </div>
     </section>
 
     <section class="card question-card">
@@ -334,7 +337,7 @@
       <div class="controls b1-actions">
         <button id="micBtn" class="btn-mic" type="button">RESPONDER</button>
         <button id="passBtn" class="btn-pass" type="button">PASAPALABRA</button>
-        <button id="repeatBtn" class="btn-repeat" type="button" hidden>🔊 REPETIR</button>
+        <button id="repeatBtn" class="btn-repeat" type="button" hidden>REPETIR</button>
       </div>
 
       <div class="question-row">
@@ -349,7 +352,7 @@
 
       <div class="question-tools" hidden><span id="readingHint">Escuchá y respondé</span><button id="railRepeat" class="rail-repeat" type="button">↻ <span>REPETIR</span></button></div>
       <div class="answer-row">
-        <input id="textAnswer" autocomplete="off" autocapitalize="none" placeholder="O escribí la respuesta…" />
+        <input id="textAnswer" autocomplete="off" autocapitalize="none" placeholder="O escribí la respuesta…" aria-label="Escribí tu respuesta" />
         <button id="sendTextBtn" type="button">ENVIAR</button>
       </div>
       <div id="voiceNote" class="note">Para mejor funcionamiento: abrí el sitio desde Safari mediante HTTPS.</div>
@@ -401,7 +404,7 @@ function updateMusic(){
  for(const f of chords[step++%chords.length]){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f/2;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.012,now+.4);g.gain.exponentialRampToValueAtTime(.0001,now+2.8);o.start(now);o.stop(now+3);o.__ends=now+3;music.nodes.push(o);}music.timer=setTimeout(play,2800);};play();
 }
 // Called after the UI and audio services have initialized.
-function setupMusic(){const button=document.querySelector('#musicBtn');button.addEventListener('click',async()=>{music.enabled=!music.enabled;button.textContent=music.enabled?'♫ ON':'♫ OFF';button.setAttribute('aria-pressed',music.enabled);const ctx=getFxCtx();if(ctx?.state==='suspended')await ctx.resume();updateMusic();});document.addEventListener('visibilitychange',updateMusic);new MutationObserver(updateMusic).observe(els.lobby,{attributes:true,attributeFilter:['hidden']});new MutationObserver(updateMusic).observe(els.end,{attributes:true,attributeFilter:['hidden']});}
+function setupMusic(){const button=document.querySelector('#musicBtn');button.addEventListener('click',async()=>{music.enabled=!music.enabled;button.textContent=music.enabled?'Música ON':'Música OFF';button.setAttribute('aria-pressed',music.enabled);const ctx=getFxCtx();if(ctx?.state==='suspended')await ctx.resume();updateMusic();});document.addEventListener('visibilitychange',updateMusic);new MutationObserver(updateMusic).observe(els.lobby,{attributes:true,attributeFilter:['hidden']});new MutationObserver(updateMusic).observe(els.end,{attributes:true,attributeFilter:['hidden']});}
 
   const LETTERS=["A","B","C","D","E","F","G","H","I","J","L","M","N","Ñ","O","P","Q","R","S","T","U","V","X","Y","Z"];
   const BANK={
@@ -479,6 +482,7 @@ function setupMusic(){const button=document.querySelector('#musicBtn');button.ad
     timer1:$("#timer1"),timer2:$("#timer2"),boardName1:$("#boardName1"),boardName2:$("#boardName2"),
     centerName1:$("#centerName1"),centerName2:$("#centerName2"),finalName1:$("#finalName1"),finalName2:$("#finalName2"),
     orbP1:$("#orbP1"),orbP2:$("#orbP2"),orbTimer1:$("#orbTimer1"),orbTimer2:$("#orbTimer2"),orbName1:$("#orbName1"),orbName2:$("#orbName2"),
+    hudTimeOrb:$("#hudTimeOrb"),hudTimeVal:$("#hudTimeVal"),hudCorrectOrb:$("#hudCorrectOrb"),hudCorrectVal:$("#hudCorrectVal"),hudTurnName:$("#hudTurnName"),hudTurnStreak:$("#hudTurnStreak"),
     railPlayer:$("#railPlayer"),railPass:$("#railPass"),railRepeat:$("#railRepeat"),
     createOnline:$("#createOnlineBtn"),showJoin:$("#showJoinBtn"),onlinePanel:$("#onlinePanel"),onlineName:$("#onlineName"),
     joinRow:$("#joinRow"),roomCodeInput:$("#roomCodeInput"),joinOnline:$("#joinOnlineBtn"),roomInfo:$("#roomInfo"),
@@ -1050,6 +1054,9 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
       const activeCard=game.active===0?els.cardMamba:els.cardFacu,otherCard=game.active===0?els.cardFacu:els.cardMamba;
       activeCard.style.setProperty("--time",Math.max(0,Math.min(1,sm/SUDDEN_LIMIT_MS)));otherCard.style.setProperty("--time",1);
       activeCard.classList.toggle("danger",sm<=5000);otherCard.classList.remove("danger");
+      if(els.hudTimeVal)els.hudTimeVal.textContent=String(sec);
+      if(els.hudTimeOrb)els.hudTimeOrb.classList.toggle("danger",sm<=5000);
+      if(els.hudCorrectVal)els.hudCorrectVal.textContent=String(game.players[game.active]?.correct||0);
       if(game.turnState===TURN_STATE.ANSWERING&&!host.speaking){
         if(sm<=5000&&host2.mode==="idle")setHost("think");
         if(sec>=1&&sec<=5&&sec!==lastTickSecond&&game.timerId){lastTickSecond=sec;tone("tick",sec);}
@@ -1078,6 +1085,9 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
       els.orbP2.classList.toggle("danger",t2<=30000);
     }
     const activeMs=game.active===0?t1:t2,activeSec=Math.max(0,Math.ceil(activeMs/1000));
+    if(els.hudTimeVal)els.hudTimeVal.textContent=String(activeSec);
+    if(els.hudTimeOrb)els.hudTimeOrb.classList.toggle("danger",activeMs<=30000);
+    if(els.hudCorrectVal)els.hudCorrectVal.textContent=String(game.players[game.active]?.correct||0);
     if(game.turnState===TURN_STATE.ANSWERING&&!host.speaking){
       if(activeMs<=30000&&host2.mode==="idle")setHost("think");
       if(activeSec>=1&&activeSec<=10&&activeSec!==lastTickSecond&&game.timerId){lastTickSecond=activeSec;tone("tick",activeSec);}
@@ -1129,7 +1139,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
   function updateRecoveryControl(){
     const show=!!game&&!game.over&&((game.audioFailed&&isMyOnlineTurn()&&!isLocalPaused())||(online.enabled&&online.syncError));
     els.repeat.hidden=!show;els.repeat.classList.toggle("recovery-visible",show);
-    if(show){els.repeat.disabled=false;els.repeat.textContent=online.syncError?"↻ RECONECTAR":"🔊 REINTENTAR AUDIO";}
+    if(show){els.repeat.disabled=false;els.repeat.textContent=online.syncError?"RECONECTAR":"REINTENTAR AUDIO";}
   }
   function updateLifelineControls(){
     if(!els.lifelineBar)return;
@@ -1220,7 +1230,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     els.mic.disabled=!canRespond;
     if(!canRespond)els.mic.classList.remove("is-listening");
     els.pass.disabled=!(mine&&answering);els.text.disabled=!(mine&&answering);els.send.disabled=!(mine&&answering);els.repeat.disabled=!(mine&&(answering||game.audioFailed));
-    if(online.enabled&&online.syncError){els.repeat.disabled=false;els.repeat.textContent="↻ REINTENTAR SYNC";}else els.repeat.textContent="🔊 REPETIR";
+    if(online.enabled&&online.syncError){els.repeat.disabled=false;els.repeat.textContent="REINTENTAR SYNC";}else els.repeat.textContent="REPETIR";
     updateRecoveryControl();
     if(els.railPass)els.railPass.disabled=els.pass.disabled;
     if(els.railRepeat){els.railRepeat.disabled=els.repeat.disabled;els.railRepeat.querySelector("span").textContent=online.syncError?"REINTENTAR":"REPETIR";}
@@ -1410,8 +1420,8 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
   }
 
   function setVoiceStatus(mode,msg){
-    if(mode==="fish"){els.voiceNote.classList.remove("audio-error");els.voiceStatus.className="voice-status fish";els.voiceStatus.textContent="🎙 Conductor";els.voiceNote.textContent=msg||"Conductor con grabaciones incluidas. Si un clip falla, podés repetir o responder por texto.";}
-    else{els.voiceNote.classList.add("audio-error");els.voiceStatus.className="voice-status error";els.voiceStatus.textContent="⚠️ Voz";els.voiceNote.textContent=msg||"No se pudo reproducir voz.";}
+    if(mode==="fish"){els.voiceNote.classList.remove("audio-error");els.voiceStatus.className="voice-status fish";els.voiceStatus.textContent="Conductor";els.voiceNote.textContent=msg||"Conductor con grabaciones incluidas. Si un clip falla, podés repetir o responder por texto.";}
+    else{els.voiceNote.classList.add("audio-error");els.voiceStatus.className="voice-status error";els.voiceStatus.textContent="Voz sin señal";els.voiceNote.textContent=msg||"No se pudo reproducir voz.";}
   }
   const SPEECH_RESULT={COMPLETED:"completed",CANCELLED:"cancelled",FAILED:"failed"};
   const HOST_PLAYBACK_RATE=1;
@@ -1679,18 +1689,18 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     const rem1=p1.done||p1.timedOut?0:p1.items.filter(x=>x.state==="todo"||x.state==="pending").length;
     if(rem0===0&&rem1>0){
       const diff=p0.correct-p1.correct;
-      if(diff<0)return `👑 ${p1.name} ya aseguró la victoria`;
-      if(diff===0)return `⚡ ${p1.name}: 1 acierto para ganar`;
-      if(diff+1<=rem1)return `⚡ ${p1.name}: ${diff} para empatar · ${diff+1} para ganar`;
+      if(diff<0)return `${p1.name} ya aseguró la victoria`;
+      if(diff===0)return `${p1.name}: 1 acierto para ganar`;
+      if(diff+1<=rem1)return `${p1.name}: ${diff} para empatar · ${diff+1} para ganar`;
     }else if(rem1===0&&rem0>0){
       const diff=p1.correct-p0.correct;
-      if(diff<0)return `👑 ${p0.name} ya aseguró la victoria`;
-      if(diff===0)return `⚡ ${p0.name}: 1 acierto para ganar`;
-      if(diff+1<=rem0)return `⚡ ${p0.name}: ${diff} para empatar · ${diff+1} para ganar`;
+      if(diff<0)return `${p0.name} ya aseguró la victoria`;
+      if(diff===0)return `${p0.name}: 1 acierto para ganar`;
+      if(diff+1<=rem0)return `${p0.name}: ${diff} para empatar · ${diff+1} para ganar`;
     }else{
       const activeP=player(),remA=game.active===0?rem0:rem1;
       const totalItems=activeP.items.length||25;
-      if(remA===1&&activeP.correct===totalItems-1)return `🔥 ¡${activeP.name} a 1 letra del Rosco Perfecto!`;
+      if(remA===1&&activeP.correct===totalItems-1)return `${activeP.name} a 1 letra del Rosco Perfecto`;
     }
     return "";
   }
@@ -1727,8 +1737,15 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
       if(!el)return;
       const pp=game.players[i];
       const st=pp?pp.okStreak||0:0;
-      el.hidden=!pp||st<2;if(pp&&st>=2)el.textContent="🔥"+st;
+      el.hidden=!pp||st<2;if(pp&&st>=2)el.textContent="×"+st;
     });
+    if(els.hudTurnName)els.hudTurnName.textContent=p.name;
+    if(els.hudTurnStreak){
+      const st=p.okStreak||0;
+      els.hudTurnStreak.hidden=st<2;
+      if(st>=2)els.hudTurnStreak.textContent="Racha ×"+st;
+    }
+    if(els.hudCorrectVal)els.hudCorrectVal.textContent=String(p.correct);
     const fx=lastChipFx;lastChipFx=null;
     ["Mamba","Facu"].forEach((slot,idx)=>{
       const pp=game.players[idx];if(!pp)return;
@@ -1899,6 +1916,9 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     if(els.rivalStripWrap)els.rivalStripWrap.hidden=true;
     updateLifelineControls();
     els.activeName.textContent=p.name+" · Muerte súbita";els.activeMeta.textContent="Ronda "+game.suddenRound+" · 15 s por pregunta";
+    if(els.hudTurnName)els.hudTurnName.textContent=p.name;
+    if(els.hudTurnStreak)els.hudTurnStreak.hidden=true;
+    if(els.hudCorrectVal)els.hudCorrectVal.textContent=String(p.correct||0);
     els.currentLetter.textContent=q.letter;setCenterLetter(game.active===0?els.centerMamba:els.centerFacu,q);els.question.textContent=q.clue;els.text.value="";
     if(game.turnState===TURN_STATE.ANSWERING)els.transcript.textContent=document.body.classList.contains("no-voice")?"Respondé por texto o dictado del teclado.":"Tocá RESPONDER para hablar, o escribí.";
     const visibleSlot=visualHoldOwner!==null?visualHoldOwner:game.active;
@@ -2387,7 +2407,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     const activeBubble=(game.active===0?els.centerMamba:els.centerFacu)?.parentElement;
     activeBubble?.classList.add("replaying");
     const instance=game,token=game.turnToken,owner=game.active;
-    els.transcript.textContent="🔊 Repitiendo definición… (el reloj sigue)";
+    els.transcript.textContent="Repitiendo definición… (el reloj sigue)";
     setHost("explain",true);
     await hostSpeak(promptForItem(item));
     activeBubble?.classList.remove("replaying");
@@ -2487,7 +2507,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     if(els.dailyStreakBadge){
       els.dailyStreakBadge.hidden=!(daily.currentStreak>0);
       if(daily.currentStreak>0){
-        els.dailyStreakBadge.textContent=`🔥 ${daily.currentStreak} ${daily.currentStreak===1?"día":"días"}`;
+        els.dailyStreakBadge.textContent=`Racha ${daily.currentStreak} ${daily.currentStreak===1?"día":"días"}`;
       }
     }
     if(els.dailyCard)els.dailyCard.classList.toggle("is-done",Boolean(daily.todayEntry));
@@ -2507,7 +2527,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     const best=Modes.getSoloBest(localStorage,fmt);
     if(els.soloRecordLine){
       if(best){
-        els.soloRecordLine.textContent=`🏆 Mejor marca (${fmt==="blitz"?"Relámpago":"Clásico"}): ${best.correct}/${best.total} · ${formatMmSsLocal(best.timeUsedMs)}`;
+        els.soloRecordLine.textContent=`Mejor marca (${fmt==="blitz"?"Relámpago":"Clásico"}): ${best.correct}/${best.total} · ${formatMmSsLocal(best.timeUsedMs)}`;
       }else{
         els.soloRecordLine.textContent="Todavía sin récord en este formato";
       }
@@ -2516,7 +2536,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
       const bestClassic=Modes.getSoloBest(localStorage,"classic");
       const bestBlitz=Modes.getSoloBest(localStorage,"blitz");
       const pick=best||bestClassic||bestBlitz;
-      els.coverSoloBestBadge.textContent=pick?`Récord ${pick.correct}/${pick.total} ✓`:"Tu récord →";
+      els.coverSoloBestBadge.textContent=pick?`Récord ${pick.correct}/${pick.total}`:"Tu récord";
     }
   }
   async function returnToLobby(confirmIfActive=false){
@@ -2601,8 +2621,8 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     }catch(_){}
   }
   function syncOptionButtons(){
-    if(els.spicy){els.spicy.textContent=spicyMode?"🌶 Conductor: Picante":"🎙 Conductor: Clásico";els.spicy.setAttribute("aria-pressed",String(spicyMode));}
-    if(els.fx){els.fx.textContent=fxOn?"🎵 FX ON":"🎵 FX OFF";els.fx.setAttribute("aria-pressed",String(fxOn));}
+    if(els.spicy){els.spicy.textContent=spicyMode?"Conductor: Picante":"Conductor: Clásico";els.spicy.setAttribute("aria-pressed",String(spicyMode));}
+    if(els.fx){els.fx.textContent=fxOn?"FX ON":"FX OFF";els.fx.setAttribute("aria-pressed",String(fxOn));}
   }
   function swapLobbyNames(){
     const a=els.name1.value;els.name1.value=els.name2.value;els.name2.value=a;savePrefs();
@@ -2776,9 +2796,11 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     await startSoloGame("solo");
   });
   if(els.dailyStartBtn)els.dailyStartBtn.addEventListener("click",async()=>{
-    els.dailyStartBtn.disabled=true;els.dailyStartBtn.textContent="PREPARANDO SONIDO…";
+    els.dailyStartBtn.disabled=true;
+    const lbl=els.dailyStartBtn.querySelector("span");
+    if(lbl)lbl.textContent="PREPARANDO SONIDO…";else els.dailyStartBtn.textContent="PREPARANDO SONIDO…";
     await primeAV();
-    els.dailyStartBtn.textContent="JUGAR HOY →";
+    if(lbl)lbl.textContent="JUGAR HOY";else els.dailyStartBtn.textContent="JUGAR HOY";
     els.dailyStartBtn.disabled=false;
     await startSoloGame("daily");
   });

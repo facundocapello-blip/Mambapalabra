@@ -1,17 +1,17 @@
 # ESTADO — Mambapalabra
 
 ## Continuidad (bloque de traspaso — se reescribe en cada sesión, ver `docs/PROTOCOLO-IA.md`)
-- Actualizado: 2026-12-01 · por: Antigravity
+- Actualizado: 2026-12-05 · por: Antigravity
 - Carpeta oficial: `C:\Users\fcapello\work\proyectos\mambapalabra`
-- Rama de trabajo: `production` · Commit base: `25dbb1c` (publicado y verificado en vivo en GitHub Pages)
+- Rama de trabajo: `production` · Commit base: local pendiente de push sobre `origin/production` (`25dbb1c`)
 - Sin commitear: nada
-- Qué se hizo: Rediseño de portada a **Tapa de 4 Fichas** sin formularios en pantalla inicial (`#lobbyCover` → paso 2 `#lobbySetup` con `← Modos` y `Escape`, preservando deep-links `?sala=` y recuperación online) + nuevo logo SVG **Ficha Kraft M + micro-arco de 3 fichitas** (`static/logo-mambapalabra.svg` + inline en portada y barra superior en partida) + corrección de padding en `.answer-row` y contraste WCAG AA (>5:1) en `#dailyCard`. Publicado en `origin/production` (`0c272ea..25dbb1c`, run `46764020244` exitoso).
-- Pruebas reales: `node --test tests/game-modes.test.mjs` (15/15 PASS); `impeccable detect --json index.html` (0 alertas de contraste y 0 de layout); `powershell -NoProfile -File qa/smoke.ps1` en vivo (`index: 200 (311 KB)`, `assets OK: 10/10`, `SMOKE OK`); `static/logo-mambapalabra.svg` HTTP 200 (`image/svg+xml`) y `?v=2` HTTP 200; inspección visual móvil `390×844` en vivo (`https://facundocapello-blip.github.io/Mambapalabra/?v=3`, `scrollHeight=844/844`, portada sin scroll, paso 2 y arranque de partida local `#startBtn` OK, 0 errores de consola).
-- Publicado: https://facundocapello-blip.github.io/Mambapalabra/ · versión `B1.13.2-MESA-V2` + portada Tapa de 4 Fichas y logo SVG (`b823730` / `25dbb1c`, deploy `46764020244`)
+- Qué se hizo: Auditoría `unslop-anything` + rediseño completo a **Cabina de Estudio** (`B1.13.3-CABINA`, ref. `Awesome Design MD` `spotify/DESIGN.md`): escenario nocturno `#121212`/`#181818`/`#242424`, verde estudio `#1ED760` (11.5:1), píldoras `999px`, portada limpia estilo reproductor + logo SVG circular verde (`static/logo-mambapalabra.svg`). En partida: **Mini-Yo animado centrado** (`left: 50%`), **letra central perfectamente centrada** arriba de Mini-Yo con micro-badge de repetir en esquina sin descentrar, y **barra inferior del rosco** con círculo de **tiempo a la izquierda** (`#hudTimeOrb`) y círculo de **correctas a la derecha** (`#hudCorrectOrb`). Corregidos todos los hallazgos críticos/notables de `unslop-anything` (`aria-label` en `#textAnswer` y `#roomCodeInput`, inputs `16px`, áreas táctiles ≥ `44px`, contrastes ≥ `6.5:1`, sin emojis-como-íconos ni `hover-scale`).
+- Pruebas reales: `node --test tests/game-modes.test.mjs` (15/15 PASS); `unslop-anything/scripts/detect.js` en `index.html` + `styles.css` (0 Critical, 0 Noticeable, 0 `placeholder-label`/`emoji-icon`/`hover-scale`/`tracked-caps-label`/`glow-shadow`); Chrome DevTools móvil `375×812` y `375×667` (`scrollHeight=clientHeight`, `pageOverflow: 0`, `noName: []`, `contrastFails: []`, `roscoCenterX = hostCenterX = labelCenterX = 188`, 0 errores de consola).
+- Publicado: https://facundocapello-blip.github.io/Mambapalabra/ · versión actual en vivo `B1.13.2-MESA-V2` (`25dbb1c`; falta autorizar `git push origin production` para publicar `B1.13.3-CABINA`)
 - Estable / rollback: tag `estable-20261130` (`a5e6cbe`)
 - En curso: nadie
 - Errores pendientes: ninguno
-- Próxima tarea recomendada: Probar la portada nueva + Mambapalabra v2 en iPhone real (checklist en `~/work/mambapalabra-prueba-iphone.md`, verificando desbloqueo de audio iOS en el primer toque de cada modo).
+- Próxima tarea recomendada: Autorizar `git push origin production` para publicar **Cabina de Estudio (`B1.13.3-CABINA`)**, verificar en vivo con `qa/smoke.ps1` y probar en iPhone real (`~/work/mambapalabra-prueba-iphone.md`).
 - Ramas remotas abiertas: `feature/b113-rosco-audio-ux`, `main`, `qa/b112-guest-voice-handoff`, `rediseno-rosco-centro`, `staging/game-feel-v1`
 - Ramas archivadas el 2026-11-30 (tag `archivo/<rama>`): ninguna.
 - Decisiones cerradas (no revertir): Se publica desde `production` (rama por defecto en GitHub desde 2026-11-30). `main` no tiene el juego: no publicar desde ahí. Modo Online **activo** (aprobado). Rosco de **25 letras** sin K ni W (aprobado). 522 definiciones en el juego. No mover ni renombrar `fish-bank/`, `fish-audio/`, `new-audio/`. Identidad visual **Mesa de Juego Porteña** (`DESIGN.md`, aprobada 2026-12-01).

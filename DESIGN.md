@@ -1,56 +1,58 @@
-# DESIGN.md — Mambapalabra ("Mesa de Juego Porteña")
+# DESIGN.md — Mambapalabra ("Cabina de Estudio")
 
-> Sistema visual construido para Mambapalabra v2 (`index.html`, `styles.css`, `game-modes.js`). Referencia de aprobación: `.impeccable/mocks/decision/model-pick.png`.
+> Sistema visual de Mambapalabra (`index.html`, `styles.css`, `game-modes.js`), derivado de `Awesome Design MD` (`references/design-md/spotify/DESIGN.md`) y auditado con `unslop-anything`.
 
 ## 1. Identidad y Materialidad
 
-Mambapalabra adopta una estética de juego de mesa físico sobre escritorio soleado: papel lino cálido, cartón kraft troquelado, tarjetas de papel hueso con borde nítido de tinta negra y acentos semánticos de alta legibilidad bajo luz diurna o nocturna.
+Mambapalabra adopta una estética de **cabina de audio nocturna** (*content-first darkness*): superficies mate en capas de grafito (`#121212` → `#181818` → `#242424`) sin bordes duros ni encandilamiento nocturno, geometría de píldoras completas (`999px`) y círculos táctiles (`50%`), con **verde estudio `#1ED760`** reservado estrictamente para acciones principales, aciertos y foco activo.
 
-- **Superficie principal (mesa):** gradiente suave de luz cálida sobre lino `#F7F0E3` → `#F3E9D8` → `#EFE3CF`, sin texturas pesadas ni sombras difusas oscuras.
-- **Tarjetas y planillas:** papel hueso `#FAF7F1` con borde nítido de tinta `#17171A` (`1.5px`–`1.75px`) y sombra corta de apoyo de cartón (`0 3px 10px rgba(23, 23, 26, 0.11)`).
-- **Fichas troqueladas y controles táctiles:** cartón kraft `#E8DBC4` con borde `#BCA686` / `rgba(23, 23, 26, 0.28)` y leve relieve superior interno (`inset 0 1px 0 rgba(255, 255, 255, 0.48)`).
+- **Superficie base:** `#121212` (escenario profundo mate, `color-scheme: dark`).
+- **Tarjetas y paneles:** `#181818` con sombras negras pesadas (`0 10px 28px rgba(0, 0, 0, 0.48)`), sin bordes grises de 1px ni `hover-scale`.
+- **Controles interactivos e inputs:** `#242424` (hover `#2E2E2E`), radio píldora (`999px`) o `12px` en inputs de preparación (`font-size: 16px`, `min-height: 46px` para evitar auto-zoom en iOS).
 
 ## 2. Tokens de Color (`styles.css`)
 
 | Token | Hex | Uso | Contraste / Nota |
 |---|---|---|---|
-| `--paper` | `#F3E9D8` | Fondo principal de mesa | Base soleada |
-| `--paper-warm` | `#EFE3CF` | Riel de tabs y fondo secundario | Separación sutil |
-| `--paper-light` | `#F7F0E3` | Inputs y opciones en reposo | Legible bajo tinta |
-| `--card` | `#FAF7F1` | Tarjetas, planilla, globo de letra, definición | Alto contraste con `#17171A` |
-| `--kraft` | `#E8DBC4` | Fichas sin jugar, comodines, botones secundarios | Táctil de cartón |
-| `--ink` | `#17171A` | Texto principal, bordes de tinta, letras sin jugar | > 14:1 sobre `--card` |
-| `--mut` | `#5A5349` | Subtítulos, estados auxiliares, placeholders | ≥ 6.2:1 sobre `--card` (WCAG AA+) |
-| `--emerald` / `--emerald-dark` | `#179660` / `#106E46` | Acierto, estado escuchando, switch ON, pista | Blanco `#FAF7F1` sobre esmeralda |
-| `--vermilion` / `--vermilion-dark` | `#DE4231` / `#B52F21` | CTA principal, letra activa, error, alerta de tiempo | Blanco `#FAF7F1` sobre bermellón |
-| `--ochre` / `--ochre-soft` | `#E5A016` / `#FBF1D7` | Pendiente (Pasapalabra), racha, récord, Muerte Súbita | Tinta `#17171A` / `#5C3D00` sobre ocre |
+| `--bg` | `#121212` | Escenario principal | Base nocturna mate |
+| `--surface` | `#181818` | Tarjetas, panel diario, definición, filas | Elevación sin bordes |
+| `--surface-2` | `#242424` | Inputs, botones secundarios, fichas sin jugar | Superficie táctil |
+| `--ink` / `--ink-soft` | `#FFFFFF` / `#E5E5E5` | Títulos, definiciones, letra activa | > 15:1 sobre `--surface` |
+| `--mut` | `#B3B3B3` | Subtítulos, estados auxiliares, placeholders | ≥ 7.7:1 sobre `--surface` (WCAG AAA) |
+| `--green` / `--on-accent` | `#1ED760` / `#0A0A0A` | CTA principal, aciertos, círculo `BIEN`, foco | 11.5:1 (WCAG AAA) |
+| `--bad` | `#F35B68` | Error, alerta de tiempo ≤ 30 s / ≤ 5 s | 6.5:1 con `#0A0A0A` |
+| `--pass` | `#FFA42B` | Pasapalabra (pendiente), racha, Muerte Súbita | 10.1:1 con `#0A0A0A` |
 
 ## 3. Tipografía
 
-- **Display, letras del rosco, botones y contadores:** `Bricolage Grotesque` (`600`, `700`, `800`), tracking ajustado (`-0.02em` a `-0.025em` en títulos), `font-variant-numeric: tabular-nums` en todos los relojes, puntajes y marcas personales.
-- **Definiciones y cuerpo:** `Inter` (`400`–`800`), `16px` / `line-height: 1.35` centrado sobre tarjeta blanca enmarcada, ancho máximo `44ch`.
+- **Familia única:** `Plus Jakarta Sans` (`400`, `500`, `600`, `700`, `800`), jerarquía por contraste de peso (bold `700/800` vs regular `400/500`), `font-variant-numeric: tabular-nums` en relojes y contadores.
+- **Etiquetas de formulario:** *sentence case* (`12.5px`, `600`) sin `text-transform: uppercase` decorativo.
 
 ## 4. Componentes y Estados
 
-- **Barra superior:** ficha kraft SVG con monograma `M` + micro-arco de 3 fichitas de color (`static/logo-mambapalabra.svg`, SVG inline en `index.html`) + título `MAMBAPALABRA` + botones circulares delineados `Ⅱ` (Pausa, oculto en Online) y `≡` (Menú). En el lobby, la barra se compacta para no desperdiciar altura arriba de la portada.
-- **Lobby (Tapa de 4 Fichas + Paso 2):** portada sin formularios con logo `M` Micro-Rosco centrado (`74px`) + título `MAMBAPALABRA` + 4 fichas táctiles: (1) **Desafío del Día** protagonista en bermellón `#DE4231` con CTA hueso `#FAF7F1` (pasa a tarjeta hueso con borde esmeralda cuando ya se completó hoy), (2–3) grilla 2×1 **1 vs 1 Local** y **1 vs 1 Online** (con pastilla `Activa` si hay sala recuperable), y (4) tira kraft **Solo Libre** con pastilla de récord personal. Al tocar Local, Online o Solo se despliega el paso 2 (`#lobbySetup`) con botón `← Modos` (y cierre con `Escape`), nombres, formato Clásico 25 / Relámpago 10, tiempo y switch de Comodines.
-- **Planilla de marcador (Scorepad):** 2 columnas en 1v1 (borde bermellón `#DE4231` en el jugador activo) + **tira horizontal del rival en vivo** (`25` o `10` puntos) integrada debajo; colapsa a 1 columna centrada en Solo/Diario (`.game.is-solo`); reemplaza la tira rival por la tira de penales en Muerte Súbita (`.game.sudden`).
-- **Rosco de fichas troqueladas:** `25` letras (`LETTERS`, sin K ni W) o `10` letras sorteadas en orden alfabético en Relámpago (`.rosco.is-blitz` con fichas ampliadas). Anillo perimetral de tiempo en bermellón (pasa a ocre en Muerte Súbita y pulsa en peligro). Al centro: Mini-Yo animado (`static/faca-sprite.webp`, spritesheet 8×11 original del repo) sobre sombra suave de papel + globo blanco repetible (`🔊`).
-- **Tarjeta de definición + Pista + Comodines:** caja blanca con marco interno de tinta; `#hintLine` muestra máscara tipográfica con guiones y conteo de letras; `#lifelineBar` ofrece pastillas kraft `PISTA (1)` y `CAMBIAR (1)` con estado deshabilitado punteado. En Pausa (`.game.is-paused`) se oculta la definición y cualquier pista activa.
-- **Modo compacto teclado iOS (`body.kb-open`):** oculta barra superior, comodines y dock inferior; reduce el rosco a una ficha circular grande de `72px` con borde bermellón para dejar definición, pista e input siempre visibles sobre el teclado.
-- **Pantalla Final:** título + sello de modo + banda de hasta 3 medallas troqueladas (`#medalsRow`) + planilla de 1 o 2 columnas con mini-tira de letras + acordeón de repaso + `REVANCHA` / `COMPARTIR` (WhatsApp sin spoilers) / `VOLVER AL LOBBY`.
+- **Barra superior:** medallón circular verde `#1ED760` con monograma `M` en `#0A0A0A` (`static/logo-mambapalabra.svg` + SVG inline) + `Mambapalabra` + botones circulares `44×44px` `Ⅱ` (Pausa, oculto en Online y lobby) y `≡` (Menú sin emojis).
+- **Lobby (Cabina de Estudio + Paso 2):** tarjeta protagonista **Desafío del Día** en `#181818` con aro decorativo del rosco y píldora verde `JUGAR HOY`, seguida de lista limpia estilo reproductor (`1 vs 1 Local`, `1 vs 1 Online` con badge `Activa` si hay sala recuperable, `Solo Libre` con chip de récord personal). Paso 2 (`#lobbySetup`) con botón `← Modos` (`44px`), cierre por `Escape`, Clásico 25 / Relámpago 10, tiempo y switch de comodines.
+- **Rosco + Centro simétrico (`.rosco-center.has-host`):**
+  - **En el medio:** **Mini-Yo animado** (`static/faca-sprite.webp`) centrado en `left: 50%`.
+  - **Arriba de Mini-Yo, centrado en `left: 50%`:** círculo de letra activa (`48×48px`, `38×38px` en pantallas `≤ 700px` de alto) con la letra centrada óptica y geométricamente + micro-badge circular de repetir audio en la esquina inferior derecha (en regla `CONTIENE`, pasa a pastilla centrada `CONTIENE` + letra).
+- **Abajo del rosco (`.stage-metrics`):**
+  - **Izquierda (`#hudTimeOrb`):** círculo de `60×60px` (`52px` en pantallas cortas) con borde `#1ED760` (pasa a `#F35B68` en peligro) mostrando segundos restantes en vivo (`SEG`).
+  - **Centro (`#hudTurnPill`):** nombre del jugador en turno + pastilla de racha cuando ≥ 2.
+  - **Derecha (`#hudCorrectOrb`):** círculo verde `#1ED760` con tinta `#0A0A0A` mostrando palabras correctas (`BIEN`).
+- **Planilla superior 1v1 (`.status`):** compacta con ambos jugadores + tira horizontal del rival en vivo; en Solo/Diario la planilla duplicada se oculta para maximizar el rosco.
+- **Modo compacto teclado iOS (`body.kb-open`):** oculta barra superior, `.stage-metrics`, comodines y dock inferior; reduce el rosco a ficha circular `68×68px` centrada.
 
-## 5. Accesibilidad, Superficies de Navegador y Movimiento
+## 5. Accesibilidad y Movimiento
 
-- Cada ficha del rosco lleva `role="listitem"` y `aria-label` con estado en español (`en juego`, `correcta`, `incorrecta`, `pendiente`, `sin responder`).
-- Superficies de navegador tematizadas: `::selection`, `caret-color: var(--vermilion)`, scrollbars en tonos lino/kraft y `:focus-visible` de `2.5px solid var(--vermilion)`.
-- `@media (prefers-reduced-motion: reduce)` desactiva animaciones de pulso, rebote de fichas, entrada de tarjeta y confeti.
+- Todos los inputs tienen `<label>` o `aria-label` explícito (`#textAnswer`, `#roomCodeInput`) y `font-size: 16px`.
+- Controles táctiles primarios y de barra ≥ `44×44px`; `:focus-visible` de `2.5px solid #1ED760`.
+- `@media (prefers-reduced-motion: reduce)` desactiva pulsos, rebotes de fichas, transiciones y confeti.
 
-## 6. Proveniencia de Assets Raster
+## 6. Proveniencia de Assets
 
 | Archivo | Origen / Proveniencia |
 |---|---|
-| `static/logo-mambapalabra.svg` | Logo vectorial propio de *Mesa de Juego Porteña* (ficha kraft troquelada con `M` y micro-arco de 3 fichitas esmeralda/bermellón/ocre; replicado inline en portada y barra de partida). |
+| `static/logo-mambapalabra.svg` | Medallón circular `#1ED760` + `M` en `#0A0A0A` de *Cabina de Estudio*. |
 | `static/faca-sprite.webp` | Asset original del repositorio (spritesheet 8×11 del Mini-Yo conductor, conservado sin modificaciones). |
 | `_cdn/static/31362222-7018-42b4-aa8d-7554039935b4-mambapalabra-monograma-final.png` | Asset heredado conservado en disco para compatibilidad con `ASSETS_SHA256.json`. |
 | `icon-192.png`, `apple-touch-icon.png` | Íconos PWA originales del repositorio, conservados sin modificaciones. |
