@@ -25,13 +25,13 @@ Mambapalabra adopta una estética de **cabina de audio nocturna** (*content-firs
 
 ## 3. Tipografía
 
-- **Familia única:** `Plus Jakarta Sans` (`400`, `500`, `600`, `700`, `800`), jerarquía por contraste de peso (bold `700/800` vs regular `400/500`), `font-variant-numeric: tabular-nums` en relojes y contadores.
-- **Etiquetas de formulario:** *sentence case* (`12.5px`, `600`) sin `text-transform: uppercase` decorativo.
+- **Display (títulos, marca, rosco, contadores, botones):** `Bricolage Grotesque` (`600`, `700`, `800`), `font-variant-numeric: tabular-nums` en relojes y contadores.
+- **Cuerpo y definiciones:** `DM Sans` (`400`, `500`, `600`, `700`), *sentence case* en etiquetas de formulario sin `text-transform: uppercase` decorativo.
 
 ## 4. Componentes y Estados
 
 - **Barra superior:** medallón circular verde `#1ED760` con monograma `M` en `#0A0A0A` (`static/logo-mambapalabra.svg` + SVG inline) + `Mambapalabra` + botones circulares `44×44px` `Ⅱ` (Pausa, oculto en Online y lobby) y `≡` (Menú sin emojis).
-- **Lobby (Cabina de Estudio + Paso 2):** tarjeta protagonista **Desafío del Día** en `#181818` con aro decorativo del rosco y píldora verde `JUGAR HOY`, seguida de lista limpia estilo reproductor (`1 vs 1 Local`, `1 vs 1 Online` con badge `Activa` si hay sala recuperable, `Solo Libre` con chip de récord personal). Paso 2 (`#lobbySetup`) con botón `← Modos` (`44px`), cierre por `Escape`, Clásico 25 / Relámpago 10, tiempo y switch de comodines.
+- **Lobby (Cabina de Estudio + Paso 2):** tarjeta protagonista **Desafío del Día** en `#181818` con **Mini-Yo saludando dentro de un aro verde de rosco** (`.daily-host-stage`, saludo único respetando `prefers-reduced-motion`) y píldora verde `JUGAR HOY`, seguida de 3 filas uniformes (`72px`, chevron `›`) para `1 vs 1 Local`, `1 vs 1 Online` (con badge `Activa` si hay sala recuperable) y `Solo Libre` (badge de récord solo cuando existe). Paso 2 (`#lobbySetup`) con encabezado `1fr auto 1fr` (título centrado al píxel), cierre con `Escape`, flujo Online separado Host vs Guest, Clásico 25 / Relámpago 10, tiempo y switch de comodines.
 - **Rosco + Centro simétrico (`.rosco-center.has-host`):**
   - **En el medio:** **Mini-Yo animado** (`static/faca-sprite.webp`) centrado en `left: 50%`.
   - **Arriba de Mini-Yo, centrado en `left: 50%`:** círculo de letra activa (`48×48px`, `38×38px` en pantallas `≤ 700px` de alto) con la letra centrada óptica y geométricamente + micro-badge circular de repetir audio en la esquina inferior derecha (en regla `CONTIENE`, pasa a pastilla centrada `CONTIENE` + letra).
@@ -55,4 +55,4 @@ Mambapalabra adopta una estética de **cabina de audio nocturna** (*content-firs
 | `static/logo-mambapalabra.svg` | Medallón circular `#1ED760` + `M` en `#0A0A0A` de *Cabina de Estudio*. |
 | `static/faca-sprite.webp` | Asset original del repositorio (spritesheet 8×11 del Mini-Yo conductor, conservado sin modificaciones). |
 | `_cdn/static/31362222-7018-42b4-aa8d-7554039935b4-mambapalabra-monograma-final.png` | Asset heredado conservado en disco para compatibilidad con `ASSETS_SHA256.json`. |
-| `icon-192.png`, `apple-touch-icon.png` | Íconos PWA originales del repositorio, conservados sin modificaciones. |
+| `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | Íconos PWA generados para *Cabina de Estudio* (medallón verde `M` rodeado por 25 puntos del rosco sobre `#121212`, hashes actualizados en `ASSETS_SHA256.json`). |

@@ -3,15 +3,15 @@
 ## Continuidad (bloque de traspaso — se reescribe en cada sesión, ver `docs/PROTOCOLO-IA.md`)
 - Actualizado: 2026-12-06 · por: Antigravity
 - Carpeta oficial: `C:\Users\fcapello\work\proyectos\mambapalabra`
-- Rama de trabajo: `production` · Commit base: `6116f42` (publicado y verificado en vivo en GitHub Pages, deploy `47608213556`)
+- Rama de trabajo: `production` · Commit base: local pendiente de push sobre `origin/production` (`6116f42`)
 - Sin commitear: nada
-- Qué se hizo: Auditoría dual-agent `$impeccable critique` (`22/40` inicial, snapshot `.impeccable/critique/2026-12-06T02-14-43Z__index-html.md`) y corrección completa de los 5 problemas prioritarios (P0–P2) en **`B1.13.4-CABINA`**, publicado en `origin/production` (`3b334d8..6116f42`, run `47608213556` exitoso): rosco desktop `fitMobileRing()` (`157px` → `299px`), grilla estricta `50/50` (`0px` de desvío) en `.controls` y `.lifeline-bar`, reorden lógico `Definición → Input → Acciones → Estado → Comodines`, título Paso 2 centrado al píxel (`dx = 0px`), riel unificado `480px`, filas de portada parejas (`72px`) con chevron `›`, reloj/marcador único abajo del rosco (`SEG`/`BIEN` en `11px`) + tira compacta del rival arriba en 1v1, flujo Online Host vs Guest limpio y SVG geométrico en Pausa.
-- Pruebas reales: `node --test tests/game-modes.test.mjs` (15/15 PASS); `impeccable detect --json index.html` (0 `low-contrast`, 0 `undersized-ui-text`, 0 errores de layout); `powershell -NoProfile -File qa/smoke.ps1` en vivo (`index: 200 (313 KB)`, `assets OK: 10/10`, `SMOKE OK`); `?v=2` y `styles.css?v=5` HTTP 200 (`Last-Modified: Sun, 06 Dec 2026 04:26:47 GMT`); verificación en vivo Chrome DevTools móvil `390×844` (`https://facundocapello-blip.github.io/Mambapalabra/?v=5`, `B1.13.4-CABINA`, `coverRows: [72,72,72]`, `setupTitleDx: 0`, `roscoW: 332`, `controlsW: [174,174]`, `lifelinesW: [174,174]`, `seamDx: [0,0]`, 0 errores de consola).
-- Publicado: https://facundocapello-blip.github.io/Mambapalabra/ · versión `B1.13.4-CABINA` (`6116f42`, deploy `47608213556`)
+- Qué se hizo: Paquete **PWA + Carácter de Portada (`B1.13.5-CABINA-PWA`)**: (1) **PWA instalable completa**: nuevos íconos `icon-512.png`, `icon-192.png` y `apple-touch-icon.png` (medallón verde `M` con halo de 25 puntos del rosco sobre `#121212`, maskable-safe), `manifest.webmanifest` actualizado a `#121212` + hashes actualizados en `ASSETS_SHA256.json`, y nuevo Service Worker `sw.js` (network-first para HTML/CSS/JS y cache-first para assets/audios estáticos, sin tocar Supabase Online); (2) **Carácter propio en portada y tipografía**: **Mini-Yo saludando dentro del aro verde del rosco** en `#dailyCard` (saludo único con `prefers-reduced-motion`) y cambio de tipografía a **`Bricolage Grotesque`** (display) + **`DM Sans`** (cuerpo), logrando **0 hallazgos** en `impeccable detect`.
+- Pruebas reales: `node --test tests/game-modes.test.mjs` (15/15 PASS); `impeccable detect --json index.html` (`[]`, exit code 0, 0 warnings); Chrome DevTools móvil `390×844` (`swRegistered: true`, `swState: "activated"`, `Bricolage Grotesque` + `DM Sans` cargadas, Mini-Yo en portada con `textToHostGap: 14px`, filas `[72,72,72]`, `overflow: 0`, 0 errores de consola).
+- Publicado: https://facundocapello-blip.github.io/Mambapalabra/ · versión actual en vivo `B1.13.4-CABINA` (`6116f42`; falta autorizar `git push origin production` para publicar `B1.13.5-CABINA-PWA`)
 - Estable / rollback: tag `estable-20261130` (`a5e6cbe`)
 - En curso: nadie
 - Errores pendientes: ninguno
-- Próxima tarea recomendada: Probar `https://facundocapello-blip.github.io/Mambapalabra/?v=5` en iPhone real (checklist en `~/work/mambapalabra-prueba-iphone.md`, validando tacto, pulgares 50/50 y desbloqueo de audio iOS) y opcionalmente re-correr `$impeccable critique` para registrar la nueva tendencia de score.
+- Próxima tarea recomendada: Autorizar `git push origin production` para publicar `B1.13.5-CABINA-PWA`, correr `qa/smoke.ps1` en vivo y probar instalación PWA + audio en iPhone real (`~/work/mambapalabra-prueba-iphone.md`).
 - Ramas remotas abiertas: `feature/b113-rosco-audio-ux`, `main`, `qa/b112-guest-voice-handoff`, `rediseno-rosco-centro`, `staging/game-feel-v1`
 - Ramas archivadas el 2026-11-30 (tag `archivo/<rama>`): ninguna.
 - Decisiones cerradas (no revertir): Se publica desde `production` (rama por defecto en GitHub desde 2026-11-30). `main` no tiene el juego: no publicar desde ahí. Modo Online **activo** (aprobado). Rosco de **25 letras** sin K ni W (aprobado). 522 definiciones en el juego. No mover ni renombrar `fish-bank/`, `fish-audio/`, `new-audio/`. Identidad visual **Mesa de Juego Porteña** (`DESIGN.md`, aprobada 2026-12-01).
@@ -39,7 +39,7 @@ Actualizado: 2026-12-01
 ## Abierto
 - Probar en iPhone real: checklist en `~/work/mambapalabra-prueba-iphone.md`.
 - Rosco de 25 letras: K y W sacadas del juego el 16/11/2026 (quedan en el banco, no se sortean). Restaurar en `LETTERS` de `index.html` si se quieren de vuelta.
-- PWA: falta service worker para que sea instalable y funcione offline. El manifest ya está.
+- PWA: manifest + Service Worker (`sw.js`) + íconos Cabina de Estudio implementados en `B1.13.5-CABINA-PWA` (falta validar instalación en pantalla de inicio en iPhone real).
 - Verificar: `node --test tests/game-modes.test.mjs` (15 tests) y `powershell -NoProfile -File qa/smoke.ps1`.
 
 ## Trampas

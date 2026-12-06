@@ -1,10 +1,13 @@
 ﻿{
   "name": "MAMBAPALABRA",
-  "short_name": "MAMBAPALABRA",
+  "short_name": "Mambapalabra",
+  "description": "El juego del rosco para jugar solo o de a dos, con definiciones, voz y desafío diario.",
   "start_url": "/Mambapalabra/",
+  "scope": "/Mambapalabra/",
   "display": "standalone",
-  "background_color": "#eff5f8",
-  "theme_color": "#eff5f8",
+  "orientation": "portrait",
+  "background_color": "#121212",
+  "theme_color": "#121212",
   "lang": "es-AR",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

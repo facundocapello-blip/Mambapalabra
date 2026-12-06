@@ -21,11 +21,11 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="description" content="Mambapalabra: el juego del rosco para jugar solo o de a dos, con definiciones, voz y desafío diario." />
-<meta name="mambapalabra-version" content="B1.13.4-CABINA">
+<meta name="mambapalabra-version" content="B1.13.5-CABINA-PWA">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=5" />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
 <div class="app">
@@ -64,15 +64,21 @@
 
       <div class="cover-deck">
         <article id="dailyCard" class="daily-card">
-          <div class="daily-ring-deco" aria-hidden="true"></div>
-          <div class="daily-card-head">
-            <div class="daily-badges">
-              <span id="dailyDateBadge" class="stamp-pill">HOY</span>
-              <span id="dailyStreakBadge" class="stamp-pill streak" hidden></span>
+          <div class="daily-hero-row">
+            <div class="daily-hero-copy">
+              <div class="daily-card-head">
+                <div class="daily-badges">
+                  <span id="dailyDateBadge" class="stamp-pill">HOY</span>
+                  <span id="dailyStreakBadge" class="stamp-pill streak" hidden></span>
+                </div>
+              </div>
+              <h2>Desafío del Día</h2>
+              <p id="dailyStatusText" class="daily-status">Mismo rosco de 25 letras para todos · 150 s · Sin comodines.</p>
+            </div>
+            <div class="daily-host-stage" aria-hidden="true">
+              <div class="daily-host-sprite"></div>
             </div>
           </div>
-          <h2>Desafío del Día</h2>
-          <p id="dailyStatusText" class="daily-status">El mismo rosco de 25 letras para todos. 150 segundos, voz en vivo y sin comodines.</p>
           <div class="daily-actions">
             <button id="dailyStartBtn" class="btn-daily-cta" type="button">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
@@ -3018,6 +3024,9 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
   const inviteCode=document.body.dataset.inviteCode||new URLSearchParams(location.search).get("sala")||"";
   if(/^[A-Z0-9]{6}$/.test(inviteCode)){selectLobbyTab("online");els.showJoin.click();els.roomCodeInput.value=inviteCode;els.onlinePanel.scrollIntoView({block:"nearest"});onlineMsg("Código cargado. Revisá tu nombre y tocá ENTRAR.");}
   setupMusic();setupRecognition();setVoiceStatus("fish","Voz Fish incluida en esta versión. No necesitás configurar ninguna clave.");
+  if("serviceWorker" in navigator && location.protocol!=="file:"){
+    window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{});});
+  }
 
 })();
 </script>
