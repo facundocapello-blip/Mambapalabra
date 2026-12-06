@@ -21,11 +21,11 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="description" content="Mambapalabra: el juego del rosco para jugar solo o de a dos, con definiciones, voz y desafío diario." />
-<meta name="mambapalabra-version" content="B1.13.3-CABINA">
+<meta name="mambapalabra-version" content="B1.13.4-CABINA">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=4" />
+<link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
 <div class="app">
@@ -41,7 +41,7 @@
     </div>
     <div class="top-actions">
       <span id="voiceStatus" class="voice-status">Conductor</span>
-      <button id="pauseGame" class="top-pause" type="button" aria-pressed="false" aria-label="Pausar partida" hidden>Ⅱ</button>
+      <button id="pauseGame" class="top-pause" type="button" aria-pressed="false" aria-label="Pausar partida" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4.5" height="16" rx="1.2"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.2"/></svg></button>
       <details class="options-menu-wrap">
         <summary aria-label="Opciones" title="Opciones">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
@@ -92,7 +92,7 @@
               <span>Dos jugadores en este celular</span>
             </span>
             <span class="cover-track-orb" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             </span>
           </button>
 
@@ -102,20 +102,17 @@
               <span>Creá una sala o unite con código</span>
             </span>
             <span class="cover-track-orb is-online" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M8.2 8.2a5.5 5.5 0 0 0 0 7.6"/><path d="M15.8 8.2a5.5 5.5 0 0 1 0 7.6"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             </span>
           </button>
 
           <button type="button" class="cover-track-row is-solo" data-open-mode="solo">
             <span class="cover-track-copy">
-              <strong>Solo Libre</strong>
-              <span>Clásico 25 o Relámpago 10 en 60 s</span>
+              <strong>Solo Libre <span id="coverSoloBestBadge" class="stamp-pill streak" hidden></span></strong>
+              <span>Clásico 25 o Relámpago 10 · 60 s</span>
             </span>
-            <span class="cover-solo-right">
-              <span id="coverSoloBestBadge" class="stamp-pill streak">Tu récord</span>
-              <span class="cover-track-orb" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg>
-              </span>
+            <span class="cover-track-orb" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             </span>
           </button>
         </div>
@@ -173,7 +170,12 @@
       </div>
 
       <div id="tabOnline" class="tab-panel" role="region" aria-label="Configuración 1 vs 1 Online" hidden>
-        <div class="setup-grid">
+        <div class="online-actions">
+          <button id="createOnlineBtn" type="button" aria-pressed="true">CREAR SALA</button>
+          <button id="showJoinBtn" type="button" aria-pressed="false">UNIRME CON CÓDIGO</button>
+        </div>
+
+        <div class="setup-grid online-host-setup">
           <div id="onlineFormatGroup" class="format-group" role="group" aria-label="Formato de sala online">
             <button type="button" class="format-opt" data-format="classic" aria-pressed="true"><strong>Clásico</strong><span>25 letras</span></button>
             <button type="button" class="format-opt" data-format="blitz" aria-pressed="false"><strong>Relámpago</strong><span>10 letras · 60 s</span></button>
@@ -198,15 +200,13 @@
           </div>
         </div>
 
-        <div class="online-actions">
-          <button id="createOnlineBtn" type="button">Crear sala</button>
-          <button id="showJoinBtn" type="button">Unirme a una sala</button>
-        </div>
-        <button id="resumeOnlineBtn" type="button" hidden>Recuperar partida online</button>
+        <button id="resumeOnlineBtn" type="button" hidden>RECUPERAR PARTIDA ONLINE</button>
         <div id="onlinePanel" class="online-card" hidden>
           <div class="online-top"><strong>Tu sala</strong><span id="onlineLive" class="online-live">ONLINE</span></div>
-          <label for="onlineName">Tu nombre</label>
-          <input id="onlineName" maxlength="18" placeholder="Tu nombre" autocomplete="nickname">
+          <div class="setup-field">
+            <label for="onlineName">Tu nombre</label>
+            <input id="onlineName" maxlength="18" placeholder="Tu nombre" autocomplete="nickname">
+          </div>
           <div id="joinRow" class="online-row" hidden>
             <input id="roomCodeInput" maxlength="6" placeholder="CÓDIGO" aria-label="Código de sala">
             <button id="joinOnlineBtn" type="button">ENTRAR</button>
@@ -1020,12 +1020,12 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
       const items=pl.items||[];
       root.classList.toggle("is-blitz",items.length<=12);
       root.setAttribute("role","list");root.setAttribute("aria-label","Rosco de "+(pl.name||slot));
-      const center=root.querySelector(".rosco-center");if(center)center.setAttribute("aria-hidden","true");
+      const center=root.querySelector(".rosco-center");if(center)center.removeAttribute("aria-hidden");
       items.forEach((it,i)=>{
         const a=(i/items.length)*Math.PI*2-Math.PI/2;
         const chip=document.createElement("div");chip.className="letter-chip";chip.dataset.player=slot;chip.dataset.index=i;chip.textContent=it.letter;
         chip.setAttribute("role","listitem");chip.setAttribute("aria-label",it.letter);
-        chip.style.left=(50+Math.cos(a)*46)+"%";chip.style.top=(50+Math.sin(a)*46)+"%";root.appendChild(chip);
+        chip.style.left=(50+Math.cos(a)*45)+"%";chip.style.top=(50+Math.sin(a)*45)+"%";root.appendChild(chip);
       });
     });
   }
@@ -1166,7 +1166,7 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     if(!rival){els.rivalStripWrap.hidden=true;return;}
     const names=getDisplayNames(game.players);
     els.rivalStripWrap.hidden=false;
-    if(els.rivalStripLabel)els.rivalStripLabel.textContent=names[rivalIdx];
+    if(els.rivalStripLabel)els.rivalStripLabel.textContent=`${names[rivalIdx]} · ${rival.correct}✓`;
     const items=rival.items||[];
     els.rivalStripDots.classList.toggle("is-blitz",items.length<=12);
     els.rivalStripDots.innerHTML=items.map(it=>`<span class="rival-dot ${it.state||"todo"}"></span>`).join("");
@@ -1301,7 +1301,9 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     const button=document.querySelector("#pauseGame");
     button.hidden=!game||game.over||online.enabled;
     button.disabled=!!game?.countingDown;
-    button.textContent=isLocalPaused()?"▶ REANUDAR":"Ⅱ";
+    button.innerHTML=isLocalPaused()
+      ?'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>REANUDAR</span>'
+      :'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4.5" height="16" rx="1.2"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.2"/></svg>';
     button.setAttribute("aria-label",isLocalPaused()?"Reanudar partida":"Pausar partida");
     button.setAttribute("aria-pressed",String(isLocalPaused()));
     if(els.restart)els.restart.hidden=!game||game.over||game.mode==="daily";
@@ -1739,7 +1741,11 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
       const st=pp?pp.okStreak||0:0;
       el.hidden=!pp||st<2;if(pp&&st>=2)el.textContent="×"+st;
     });
-    if(els.hudTurnName)els.hudTurnName.textContent=p.name;
+    if(els.hudTurnName){
+      els.hudTurnName.textContent=game.mode==="daily"
+        ?`${formatDateBadge(game.dailyKey||(Modes?Modes.localDateKey():""))} · Diario`
+        :p.name;
+    }
     if(els.hudTurnStreak){
       const st=p.okStreak||0;
       els.hudTurnStreak.hidden=st<2;
@@ -1916,7 +1922,11 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     if(els.rivalStripWrap)els.rivalStripWrap.hidden=true;
     updateLifelineControls();
     els.activeName.textContent=p.name+" · Muerte súbita";els.activeMeta.textContent="Ronda "+game.suddenRound+" · 15 s por pregunta";
-    if(els.hudTurnName)els.hudTurnName.textContent=p.name;
+    if(els.hudTurnName){
+      els.hudTurnName.textContent=game.mode==="daily"
+        ?`${formatDateBadge(game.dailyKey||(Modes?Modes.localDateKey():""))} · Diario`
+        :p.name;
+    }
     if(els.hudTurnStreak)els.hudTurnStreak.hidden=true;
     if(els.hudCorrectVal)els.hudCorrectVal.textContent=String(p.correct||0);
     els.currentLetter.textContent=q.letter;setCenterLetter(game.active===0?els.centerMamba:els.centerFacu,q);els.question.textContent=q.clue;els.text.value="";
@@ -2536,7 +2546,8 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
       const bestClassic=Modes.getSoloBest(localStorage,"classic");
       const bestBlitz=Modes.getSoloBest(localStorage,"blitz");
       const pick=best||bestClassic||bestBlitz;
-      els.coverSoloBestBadge.textContent=pick?`Récord ${pick.correct}/${pick.total}`:"Tu récord";
+      els.coverSoloBestBadge.hidden=!pick;
+      if(pick)els.coverSoloBestBadge.textContent=`Récord ${pick.correct}/${pick.total}`;
     }
   }
   async function returnToLobby(confirmIfActive=false){
@@ -2873,8 +2884,18 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
     });
     shareResultText(text);
   });
-  els.createOnline.addEventListener("click",async()=>{savePrefs();els.onlinePanel.hidden=false;els.joinRow.hidden=true;await primeAV();createOnlineRoom();});
-  els.showJoin.addEventListener("click",()=>{els.onlinePanel.hidden=false;els.joinRow.hidden=false;els.roomInfo.hidden=true;onlineMsg("Ingresá el código que te pasó el otro jugador.");});
+  els.createOnline.addEventListener("click",async()=>{
+    els.tabOnline?.classList.remove("is-joining");
+    els.createOnline.setAttribute("aria-pressed","true");
+    els.showJoin.setAttribute("aria-pressed","false");
+    savePrefs();els.onlinePanel.hidden=false;els.joinRow.hidden=true;await primeAV();createOnlineRoom();
+  });
+  els.showJoin.addEventListener("click",()=>{
+    els.tabOnline?.classList.add("is-joining");
+    els.createOnline.setAttribute("aria-pressed","false");
+    els.showJoin.setAttribute("aria-pressed","true");
+    els.onlinePanel.hidden=false;els.joinRow.hidden=false;els.roomInfo.hidden=true;onlineMsg("Ingresá el código que te pasó el otro jugador.");
+  });
   els.joinOnline.addEventListener("click",async()=>{savePrefs();await primeAV();joinOnlineRoom();});
   function roomInviteUrl(code=online.code){
     if(!/^[A-Z0-9]{6}$/.test(code||""))return "";
@@ -2960,8 +2981,9 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
   let questionLayoutKey="";
   function fitMobileRing(){
     if(!game||game.over)return;
-    // Reserve the tallest definition so a handoff cannot move or resize the stage.
-    const font=getComputedStyle(els.question),width=els.question.clientWidth;
+    // Reserve a bounded definition height measured against the full inner container width.
+    const inner=els.question.parentElement;
+    const font=getComputedStyle(els.question),width=Math.max(200,(inner?.clientWidth||els.question.clientWidth)-28);
     const key=width+":"+font.font+":"+font.lineHeight;
     if(width>0&&key!==questionLayoutKey){
       questionLayoutKey=key;
@@ -2970,17 +2992,18 @@ const ACTIVE_QUESTION_POOL=QUESTION_POOL.slice();
       document.body.appendChild(probe);let height=0;
       for(const q of ACTIVE_QUESTION_POOL){probe.textContent=q[2];height=Math.max(height,probe.getBoundingClientRect().height);}
       probe.remove();
-      const reservedQuestionHeight=window.innerWidth<=760?Math.min(height,86):height;
+      const reservedQuestionHeight=Math.min(height,76);
       els.question.style.minHeight=Math.ceil(reservedQuestionHeight)+"px";
     }
     const visibleSlot=game.players.length===1?0:(visualHoldOwner!==null?visualHoldOwner:game.active);
     const card=visibleSlot===0?els.cardMamba:els.cardFacu;
     const itemCount=game.players[visibleSlot]?.items?.length||25;
     const isBlitz=itemCount<=12;
-    const verticalInset=window.innerWidth<=760?16:24;
+    const verticalInset=window.innerWidth<=760?14:20;
     const board=els.game.querySelector(".boards"),metrics=board.querySelector(".stage-metrics");
     const head=card.querySelector(".player-head"),height=board.clientHeight-(metrics?.offsetHeight||0)-(head?.offsetHeight||0)-verticalInset;
-    const size=Math.max(0,Math.min(card.clientWidth-16,height));
+    const maxW=Math.min(card.clientWidth-24,332);
+    const size=Math.max(0,Math.min(maxW,height));
     if(size===0)return;
     card.style.setProperty("--ring-size",size+"px");
     card.style.setProperty("--chip-size",(isBlitz?Math.min(40,size*.128):Math.min(31,size*.092))+"px");
